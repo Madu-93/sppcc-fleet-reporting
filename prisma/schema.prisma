@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SYSTEM_ADMIN
+  HUB_COORDINATOR
+  VIEWER
+}
+
+enum EquipmentType {
+  EXCAVATOR
+  BULLDOZER
+  MOTOR_GRADER
+  WHEEL_LOADER
+  VIBRATORY_ROLLER
+  BACKHOE_LOADER
+  DUMP_TRUCK
+  WATER_BOWSER
+  FUEL_TANKER
+  LOWBED_TRAILER
+  SERVICE_PICKUP
+  CRANE_TRUCK
+  COMPACTOR
+  OTHER
+}
+
+enum PhysicalStatus {
+  OPERATIONAL
+  STANDBY_WEATHER_LOGISTICS
+  MINOR_MAINTENANCE
+  MECHANICAL_BREAKDOWN
+  TRANSFERRED
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  VERIFIED
+  FLAGGED
+}
+
+enum RoadWorkActivity {
+  GRADING
+  DITCHING_DRAINAGE
+  COMPACTION
+  BUSH_CLEARING
+  BACKFILLING_LATERITE
+  CULVERT_INSTALLATION
+  BRIDGE_APPROACH_WORK
+  SCARIFYING
+  OTHER
+}
+
+enum ShiftType {
+  DAY_SHIFT
+  NIGHT_SHIFT
+  FULL_DAY
+}
+
+model Hub {
+  id              String        @id @default(cuid())
+  hubCode         String        @unique
+  name            String        @unique
+  county          String
+  baseLocation    String
+  primaryCorridor String?
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  users           User[]
+  equipment       Equipment[]
+  dailyReports    DailyReport[]
+
+  @@index([county])
+  @@index([hubCode])
+}
+
+model User {
+  id               String        @id @default(cuid())
+  email            String        @unique
+  username         String        @unique
+  passwordHash     String
+  fullName         String
+  phone            String?
+  role             UserRole      @default(HUB_COORDINATOR)
+  isActive         Boolean       @default(true)
+  lastLoginAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  hubId            String?
+  hub              Hub?          @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  submittedReports DailyReport[] @relation("ReportSubmittedBy")
+  verifiedReports  DailyReport[] @relation("ReportVerifiedBy")
+
+  @@index([hubId])
+  @@index([role])
+}
+
+model Equipment {
+  id               String            @id @default(cuid())
+  assetCode        String            @unique
+  chassisSerial    String?           @unique
+  plateNumber      String?
+  trackerImei      String?           @unique
+  equipmentType    EquipmentType
+  makeModel        String
+  year             Int?
+  currentStatus    PhysicalStatus    @default(OPERATIONAL)
+  currentHourMtr   Decimal           @default(0) @db.Decimal(10, 2)
+  notes            String?
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  hubId            String
+  hub              Hub               @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  fuelLogs         FuelLog[]
+  oilLubricantLogs OilLubricantLog[]
+  roadWorkLogs     RoadWorkLog[]
+
+  @@index([hubId])
+  @@index([equipmentType])
+  @@index([currentStatus])
+}
+
+model DailyReport {
+  id                          String            @id @default(cuid())
+  reportCode                  String            @unique
+  reportDate                  DateTime          @db.Date
+  status                      ReportStatus      @default(DRAFT)
+  totalFuelIssuedLiters       Decimal           @default(0) @db.Decimal(10, 2)
+  totalFuelConsumedLiters     Decimal           @default(0) @db.Decimal(10, 2)
+  totalFuelRemainingLiters    Decimal           @default(0) @db.Decimal(10, 2)
+  totalEngineHours            Decimal           @default(0) @db.Decimal(10, 2)
+  totalRoadKmCovered          Decimal           @default(0) @db.Decimal(10, 3)
+  operationalCount            Int               @default(0)
+  standbyCount                Int               @default(0)
+  maintenanceCount            Int               @default(0)
+  breakdownCount              Int               @default(0)
+  hubDepotDieselOpeningLiters Decimal?          @db.Decimal(10, 2)
+  hubDepotDieselClosingLiters Decimal?          @db.Decimal(10, 2)
+  weatherCondition            String?
+  generalRemarks              String?           @db.Text
+  adminReviewNotes            String?           @db.Text
+  hubId                       String
+  hub                         Hub               @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  submittedById               String
+  submittedBy                 User              @relation("ReportSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  submittedAt                 DateTime?
+  verifiedById                String?
+  verifiedBy                  User?             @relation("ReportVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedAt                  DateTime?
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  fuelLogs                    FuelLog[]
+  oilLubricantLogs            OilLubricantLog[]
+  roadWorkLogs                RoadWorkLog[]
+
+  @@unique([hubId, reportDate])
+  @@index([reportDate])
+  @@index([status])
+  @@index([hubId, status])
+}
+
+model FuelLog {
+  id                      String         @id @default(cuid())
+  openingFuelLiters       Decimal        @default(0) @db.Decimal(8, 2)
+  fuelIssuedLiters        Decimal        @default(0) @db.Decimal(8, 2)
+  fuelConsumedLiters      Decimal        @default(0) @db.Decimal(8, 2)
+  remainingFuelLiters     Decimal        @default(0) @db.Decimal(8, 2)
+  hourMeterStart          Decimal?       @db.Decimal(10, 2)
+  hourMeterEnd            Decimal?       @db.Decimal(10, 2)
+  engineHoursWorked       Decimal        @default(0) @db.Decimal(6, 2)
+  burnRateLitersPerHr     Decimal?       @db.Decimal(6, 2)
+  physicalStatus          PhysicalStatus @default(OPERATIONAL)
+  physicalInspectionNotes String?        @db.Text
+  operatorName            String
+  operatorBadge           String?
+  operatorPhone           String?
+  shift                   ShiftType      @default(DAY_SHIFT)
+  remarks                 String?        @db.Text
+  dailyReportId           String
+  dailyReport             DailyReport    @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  equipmentId             String
+  equipment               Equipment      @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  @@unique([dailyReportId, equipmentId])
+  @@index([equipmentId])
+  @@index([physicalStatus])
+}
+
+model OilLubricantLog {
+  id                      String      @id @default(cuid())
+  engineOil15W40Liters    Decimal     @default(0) @db.Decimal(6, 2)
+  hydraulicOilAw68Liters  Decimal     @default(0) @db.Decimal(6, 2)
+  gearTransmissionLiters  Decimal     @default(0) @db.Decimal(6, 2)
+  coolantLiters           Decimal     @default(0) @db.Decimal(6, 2)
+  greaseKg                Decimal     @default(0) @db.Decimal(6, 2)
+  oilFilterReplaced       Boolean     @default(false)
+  fuelFilterReplaced      Boolean     @default(false)
+  hydraulicFilterReplaced Boolean     @default(false)
+  remarks                 String?     @db.Text
+  dailyReportId           String
+  dailyReport             DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  equipmentId             String
+  equipment               Equipment   @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+
+  @@unique([dailyReportId, equipmentId])
+  @@index([equipmentId])
+}
+
+model RoadWorkLog {
+  id                  String           @id @default(cuid())
+  corridorName        String
+  startLocation       String
+  endLocation         String
+  startGpsLat         Decimal?         @db.Decimal(10, 7)
+  startGpsLng         Decimal?         @db.Decimal(10, 7)
+  endGpsLat           Decimal?         @db.Decimal(10, 7)
+  endGpsLng           Decimal?         @db.Decimal(10, 7)
+  activityType        RoadWorkActivity
+  distanceCoveredKm   Decimal          @db.Decimal(8, 3)
+  cumulativeSectionKm Decimal?         @db.Decimal(8, 3)
+  roadWidthMeters     Decimal?         @db.Decimal(5, 2)
+  culvertsInstalled   Int              @default(0)
+  lateriteLoads       Int              @default(0)
+  remarks             String?          @db.Text
+  dailyReportId       String
+  dailyReport         DailyReport      @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  leadEquipmentId     String?
+  leadEquipment       Equipment?       @relation(fields: [leadEquipmentId], references: [id], onDelete: SetNull)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([dailyReportId])
+  @@index([corridorName])
+  @@index([activityType])
+}
