@@ -3,549 +3,699 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPPCC — Yellow Machine 19-Hub Fleet Reporting System</title>
+  <title>SPPCC — 19-Hub Yellow Machine Fleet & Fuel Reporting</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
-      .print-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-    }
-  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
-
-  <!-- LOGIN SCREEN -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
-    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 border-t-4 border-amber-500">
-      <div class="text-center mb-6">
-        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Republic of Liberia • SPPCC</span>
-        <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Yellow Machine Fleet Portal</h1>
-        <p class="text-sm text-slate-500 mt-1">19 Regional Hubs Operations & Telemetry System</p>
+  <!-- Login Screen -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-xl shadow-md border border-slate-200 p-6">
+      <div class="mb-5">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-amber-100 text-amber-900">
+          SPPCC • Yellow Machine Program
+        </span>
+        <h1 class="text-xl font-bold text-slate-900 mt-2">19-Hub Fleet & Fuel Portal</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in with your Central Command or Hub Coordinator account.</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Account Username</label>
-          <input id="usernameInput" type="text" placeholder="e.g. admin or hub01 ... hub19" required
-            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Username</label>
+          <input
+            id="usernameInput"
+            type="text"
+            required
+            placeholder="admin or hub01..hub19"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
-          <input id="passwordInput" type="password" placeholder="••••••••" required
-            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password</label>
+          <input
+            id="passwordInput"
+            type="password"
+            required
+            placeholder="••••••••••"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
         </div>
-        <div id="loginError" class="hidden text-sm text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200"></div>
-        <button type="submit" id="loginBtn"
-          class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-3 rounded-lg transition shadow">
-          Sign In to Command Portal
+        <p id="loginError" class="text-sm text-red-600 hidden"></p>
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 text-sm transition"
+        >
+          Sign In
         </button>
       </form>
-      <p class="text-xs text-center text-slate-400 mt-5">Strict Role-Based Hub Isolation Active</p>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION -->
-  <div id="appScreen" class="hidden">
-    <!-- Top Header -->
-    <header class="bg-slate-900 text-white shadow-lg no-print">
-      <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+  <!-- Authenticated App Shell -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white px-4 py-3 shadow">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="bg-amber-500 text-slate-950 font-black text-xs px-2.5 py-0.5 rounded">SPPCC</span>
-            <h1 class="text-lg font-bold tracking-tight">Yellow Machine Fleet & Operations Reporting</h1>
+          <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">
+            Special Presidential Project Coordinating Committee
           </div>
-          <p id="userBadgeText" class="text-xs text-amber-300 mt-0.5 font-medium"></p>
+          <h1 class="text-lg font-bold">Yellow Machine — 19-Hub Fleet & Fuel Stock Monitor</h1>
         </div>
-
         <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-            <label class="text-xs text-slate-400">Report Date:</label>
-            <input type="date" id="reportDateInput" class="bg-transparent text-sm text-white font-semibold focus:outline-none" />
-          </div>
-          <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-            Print / PDF Report
+          <span id="userBadge" class="text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg"></span>
+          <button
+            id="refreshBtn"
+            class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg transition"
+          >
+            Refresh Data
           </button>
-          <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          <button
+            id="logoutBtn"
+            class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg transition"
+          >
             Logout
           </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-      <!-- SYSTEM ADMIN COMPLIANCE MONITOR (Visible ONLY to SYSTEM_ADMIN) -->
-      <section id="adminSection" class="hidden bg-white rounded-xl shadow p-6 border-l-4 border-blue-600">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Central Command — 19-Hub Daily Submission Monitor</h2>
-            <p class="text-xs text-slate-500">Real-time oversight across all 19 Regional Hubs & 15 Counties</p>
-          </div>
-          <div id="adminSummaryBadges" class="flex gap-3 text-xs font-bold"></div>
+    <main class="max-w-7xl w-full mx-auto p-4 space-y-6 flex-1">
+      <!-- Top Summary KPIs -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Fuel Issued (Auto-Sum)</div>
+          <div id="kpiIssued" class="text-2xl font-bold text-amber-600 mt-1">0.0 L</div>
         </div>
-        <div id="complianceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Fuel Consumed (Auto-Sum)</div>
+          <div id="kpiConsumed" class="text-2xl font-bold text-red-600 mt-1">0.0 L</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Hub Fuel Stock Remaining</div>
+          <div id="kpiStock" class="text-2xl font-bold text-emerald-600 mt-1">0.0 L</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Est. Days Until Stockout</div>
+          <div id="kpiDaysLeft" class="text-2xl font-bold text-blue-600 mt-1">0.0 d</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Road Work Done</div>
+          <div id="kpiRoadKm" class="text-2xl font-bold text-purple-600 mt-1">0.00 km</div>
+        </div>
       </section>
 
-      <!-- HUB COORDINATOR DAILY REPORT FORM (Visible to HUB_COORDINATOR, or Admin inspecting a Hub) -->
-      <section id="hubReportSection" class="space-y-6">
-        <!-- KPI Auto-Sum Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div class="bg-white p-4 rounded-xl shadow border-b-4 border-amber-500">
-            <p class="text-xs font-bold text-slate-400 uppercase">Fuel Issued (Auto-Sum)</p>
-            <p id="kpiFuelIssued" class="text-2xl font-black text-slate-900 mt-1">0.0 L</p>
+      <!-- Fuel Stock Balances & Tanker Top-Up -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wide">
+              County & Hub Fuel Stock Balances (Tanker & Depletion Watch)
+            </h2>
+            <p class="text-xs text-slate-300">
+              Tracks remaining diesel after fueling equipment from tankers and estimates days remaining before low stock.
+            </p>
           </div>
-          <div class="bg-white p-4 rounded-xl shadow border-b-4 border-red-500">
-            <p class="text-xs font-bold text-slate-400 uppercase">Fuel Consumed (Auto-Sum)</p>
-            <p id="kpiFuelConsumed" class="text-2xl font-black text-red-600 mt-1">0.0 L</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl shadow border-b-4 border-emerald-500">
-            <p class="text-xs font-bold text-slate-400 uppercase">Fuel Remaining</p>
-            <p id="kpiFuelRemaining" class="text-2xl font-black text-emerald-600 mt-1">0.0 L</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl shadow border-b-4 border-blue-500">
-            <p class="text-xs font-bold text-slate-400 uppercase">Engine Hours</p>
-            <p id="kpiEngineHours" class="text-2xl font-black text-blue-600 mt-1">0.0 hrs</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl shadow border-b-4 border-purple-500">
-            <p class="text-xs font-bold text-slate-400 uppercase">Road Work Done</p>
-            <p id="kpiRoadKm" class="text-2xl font-black text-purple-600 mt-1">0.00 km</p>
-          </div>
+          <span id="lowStockAlertBadge" class="text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">
+            0 Low-Stock Hubs
+          </span>
         </div>
 
-        <!-- 1. EQUIPMENT FUEL, PHYSICAL STATUS & OPERATOR TABLE -->
-        <div class="bg-white rounded-xl shadow overflow-hidden print-box">
-          <div class="bg-slate-800 text-white px-6 py-3 flex justify-between items-center">
-            <h2 class="font-bold text-sm uppercase tracking-wide">1. Equipment Fuel Usage (AGO Diesel), Physical Status & Operator Log</h2>
-            <span class="text-xs text-amber-400 font-semibold">Auto-Sums Live</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b">
-                <tr>
-                  <th class="p-3">Asset ID / Machine</th>
-                  <th class="p-3">Fuel Issued (L)</th>
-                  <th class="p-3">Consumed (L)</th>
-                  <th class="p-3">Remaining (L)</th>
-                  <th class="p-3">Hours</th>
-                  <th class="p-3">Physical Status</th>
-                  <th class="p-3">Operator Name</th>
-                  <th class="p-3">Inspection / Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="equipmentTableBody" class="divide-y divide-slate-200"></tbody>
-              <tfoot class="bg-amber-50 font-extrabold text-slate-900 border-t-2 border-amber-400">
-                <tr>
-                  <td class="p-3">DAILY HUB TOTAL (AUTO-SUM)</td>
-                  <td class="p-3" id="tblSumIssued">0.00 L</td>
-                  <td class="p-3 text-red-700" id="tblSumConsumed">0.00 L</td>
-                  <td class="p-3 text-emerald-700" id="tblSumRemaining">0.00 L</td>
-                  <td class="p-3" id="tblSumHours">0.0 hrs</td>
-                  <td colspan="3" class="p-3 text-slate-500 font-normal">Calculated automatically across all assigned Hub machinery</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2. OIL & LUBRICANTS CONSUMPTION -->
-        <div class="bg-white rounded-xl shadow overflow-hidden print-box">
-          <div class="bg-slate-800 text-white px-6 py-3">
-            <h2 class="font-bold text-sm uppercase tracking-wide">2. Oil, Lubricants & Grease Issued by Equipment</h2>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b">
-                <tr>
-                  <th class="p-3">Asset ID</th>
-                  <th class="p-3">Engine Oil 15W-40 (L)</th>
-                  <th class="p-3">Hydraulic Oil AW-68 (L)</th>
-                  <th class="p-3">Gear Oil (L)</th>
-                  <th class="p-3">Grease (kg)</th>
-                  <th class="p-3">Coolant (L)</th>
-                  <th class="p-3">Service Notes</th>
-                </tr>
-              </thead>
-              <tbody id="oilTableBody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3. ROAD WORK ACCOMPLISHED (LOCATIONS & KILOMETERS) -->
-        <div class="bg-white rounded-xl shadow p-6 print-box">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="font-bold text-sm uppercase tracking-wide text-slate-800">3. Road Rehabilitation Work Done (Locations & Kilometers)</h2>
-            <button type="button" onclick="addRoadRow()" class="no-print bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded">
-              + Add Road Section
-            </button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b">
-                <tr>
-                  <th class="p-3">Road Corridor Name</th>
-                  <th class="p-3">Start Location / Chainage</th>
-                  <th class="p-3">End Location / Chainage</th>
-                  <th class="p-3">Activity Type</th>
-                  <th class="p-3">Distance Done (km)</th>
-                  <th class="p-3">Work Remarks</th>
-                  <th class="p-3 no-print"></th>
-                </tr>
-              </thead>
-              <tbody id="roadTableBody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 4. WEATHER, GENERAL HUB REMARKS & SUBMIT -->
-        <div class="bg-white rounded-xl shadow p-6 print-box space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 space-y-4">
+          <!-- Tanker Top-Up Form -->
+          <form id="topupForm" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Field Weather Condition</label>
-              <select id="weatherInput" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
-                <option value="Clear / Dry">Clear / Dry</option>
-                <option value="Light Rain">Light Rain</option>
-                <option value="Heavy Rain (Work Delayed)">Heavy Rain (Work Delayed)</option>
-                <option value="Muddy / Waterlogged Terrain">Muddy / Waterlogged Terrain</option>
-              </select>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Target Hub</label>
+              <select
+                id="topupHubSelect"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+              ></select>
             </div>
-            <div class="md:col-span-2">
-              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Coordinator General Remarks & Escalations</label>
-              <input id="generalRemarksInput" type="text" placeholder="Spare parts needed, fuel stock request, security or road obstructions..."
-                class="w-full border border-slate-300 rounded-lg p-2 text-sm" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanker Fuel Added (L)</label>
+              <input
+                id="topupLitersInput"
+                type="number"
+                step="0.1"
+                min="0.1"
+                placeholder="e.g. 2500"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+              />
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanker / Waybill Ref</label>
+              <input
+                id="topupRefInput"
+                type="text"
+                placeholder="e.g. TNK-MON-04"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Notes</label>
+              <input
+                id="topupNotesInput"
+                type="text"
+                placeholder="County depot / tanker refill"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+              />
+            </div>
+            <div class="flex items-end">
+              <button
+                type="submit"
+                class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-3 text-sm transition"
+              >
+                Record Tanker Top-Up
+              </button>
+            </div>
+          </form>
+
+          <!-- County Rollup Strip -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              County Fuel Depletion Summary
+            </h3>
+            <div id="countyStockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
           </div>
 
-          <div id="submitBanner" class="hidden p-3 rounded-lg text-sm font-semibold"></div>
-
-          <div class="flex justify-end gap-3 no-print">
-            <button type="button" onclick="submitReport('SUBMITTED')" id="submitBtn"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-lg shadow">
-              Submit Official Daily Hub Report to Central Command
-            </button>
+          <!-- Hub Stock Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="min-w-full text-xs divide-y divide-slate-200">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-3 py-2 text-left">Hub</th>
+                  <th class="px-3 py-2 text-left">County</th>
+                  <th class="px-3 py-2 text-right">Stock Balance (L)</th>
+                  <th class="px-3 py-2 text-right">Avg Burn / Day (L)</th>
+                  <th class="px-3 py-2 text-right">Est. Days Left</th>
+                  <th class="px-3 py-2 text-left">Stock Status</th>
+                </tr>
+              </thead>
+              <tbody id="hubStockTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
           </div>
         </div>
+      </section>
+
+      <!-- Central Command 19-Hub Monitor (Admin Only) -->
+      <section id="adminHubsSection" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Central Command — 19-Hub Fleet & Submission Monitor</h2>
+            <p class="text-xs text-slate-500">Click a hub card to inspect or submit a daily report for that hub.</p>
+          </div>
+          <div id="adminSummaryChips" class="flex flex-wrap gap-2 text-xs font-semibold"></div>
+        </div>
+        <div id="hubsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- Daily Equipment Fuel Usage, Operator & Status Log -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="reportSectionTitle" class="text-sm font-bold uppercase tracking-wide">
+              1. Equipment Fuel Usage (AGO Diesel), Physical Status & Operator Log
+            </h2>
+            <p class="text-xs text-slate-300">
+              Pre-populated from Fleet2.pdf with Asset ID, GSA Code, and Assigned Operator.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-slate-900">
+            <select id="activeHubSelect" class="rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold"></select>
+            <input
+              id="reportDateInput"
+              type="date"
+              class="rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold"
+            />
+            <input
+              id="tankerReceivedInput"
+              type="number"
+              step="0.1"
+              min="0"
+              placeholder="Tanker Received (L)"
+              class="w-36 rounded-lg bg-white px-2.5 py-1.5 text-xs"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs divide-y divide-slate-200">
+            <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+              <tr>
+                <th class="px-3 py-2 text-left">Asset ID / Machine</th>
+                <th class="px-3 py-2 text-left">GSA Code</th>
+                <th class="px-3 py-2 text-right">Fuel Issued (L)</th>
+                <th class="px-3 py-2 text-right">Consumed (L)</th>
+                <th class="px-3 py-2 text-right">Remaining (L)</th>
+                <th class="px-3 py-2 text-right">Hours</th>
+                <th class="px-3 py-2 text-left">Physical Status</th>
+                <th class="px-3 py-2 text-left">Operator Name</th>
+                <th class="px-3 py-2 text-left">Inspection / Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="fuelTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <input
+            id="reportRemarksInput"
+            type="text"
+            placeholder="Daily hub remarks (e.g., fueled 4 machines from tanker, low stock alert...)"
+            class="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          />
+          <button
+            id="submitReportBtn"
+            type="button"
+            class="rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 text-sm transition"
+          >
+            Submit Daily Report & Update Fuel Stock
+          </button>
+        </div>
+        <div id="reportFeedback" class="px-4 pb-3 text-sm font-medium hidden"></div>
       </section>
     </main>
   </div>
 
   <script>
-    let authToken = localStorage.getItem('sppcc_token');
-    let currentUser = JSON.parse(localStorage.getItem('sppcc_user') || 'null');
-    let assignedEquipment = [];
+    const TOKEN_KEY = "sppcc_jwt_token";
+    const USER_KEY = "sppcc_user_info";
 
-    // Default date to today (YYYY-MM-DD)
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('reportDateInput').value = todayStr;
-    document.getElementById('reportDateInput').addEventListener('change', () => loadDashboardData());
+    let currentUser = null;
+    let hubsData = [];
+    let equipmentData = [];
+    let fuelStockData = { hubBalances: [], countyBalances: [], totalNationalFuelLiters: 0 };
 
-    if (authToken && currentUser) {
-      initApp();
-    }
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const userBadge = document.getElementById("userBadge");
+    const adminHubsSection = document.getElementById("adminHubsSection");
+    const activeHubSelect = document.getElementById("activeHubSelect");
+    const topupHubSelect = document.getElementById("topupHubSelect");
+    const reportDateInput = document.getElementById("reportDateInput");
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('usernameInput').value;
-      const password = document.getElementById('passwordInput').value;
-      const errBox = document.getElementById('loginError');
-      errBox.classList.add('hidden');
+    reportDateInput.value = new Date().toISOString().slice(0, 10);
 
-      try {
-        const res = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Login failed');
-
-        authToken = data.token;
-        currentUser = data.user;
-        localStorage.setItem('sppcc_token', authToken);
-        localStorage.setItem('sppcc_user', JSON.stringify(currentUser));
-        initApp();
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      }
-    });
-
-    function logout() {
-      localStorage.removeItem('sppcc_token');
-      localStorage.removeItem('sppcc_user');
-      location.reload();
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY);
     }
 
     async function apiFetch(url, options = {}) {
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`,
-          ...(options.headers || {}),
-        },
-      });
-      if (res.status === 401) logout();
-      return res;
-    }
-
-    async function initApp() {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-
-      const roleLabel = currentUser.role === 'SYSTEM_ADMIN'
-        ? `SYSTEM ADMINISTRATOR / DATA SUPERVISOR • Central Command (Monrovia)`
-        : `ISOLATED HUB ACCOUNT • ${currentUser.hub?.name} (${currentUser.hub?.county} County)`;
-      document.getElementById('userBadgeText').textContent = `${currentUser.fullName} — ${roleLabel}`;
-
-      await loadDashboardData();
-    }
-
-    async function loadDashboardData() {
-      const dateVal = document.getElementById('reportDateInput').value;
-
-      if (currentUser.role === 'SYSTEM_ADMIN') {
-        document.getElementById('adminSection').classList.remove('hidden');
-        await loadAdminCompliance(dateVal);
+      const token = getToken();
+      const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        showLogin();
+        throw new Error("Session expired. Please sign in again.");
       }
-
-      const eqRes = await apiFetch('/api/equipment');
-      assignedEquipment = await eqRes.json();
-
-      const repRes = await apiFetch(`/api/reports?date=${dateVal}`);
-      const reports = await repRes.json();
-      const existingReport = currentUser.hub ? reports[0] : null;
-
-      renderEquipmentRows(assignedEquipment, existingReport);
-      renderRoadRows(existingReport);
-      recalculateTotals();
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Request failed");
+      }
+      return data;
     }
 
-    async function loadAdminCompliance(dateVal) {
-      const res = await apiFetch(`/api/admin/compliance?date=${dateVal}`);
-      const hubs = await res.json();
+    function showLogin() {
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    }
 
-      let submittedCount = 0;
-      let nationalFuel = 0;
-      let nationalKm = 0;
+    function showApp() {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+    }
 
-      const grid = document.getElementById('complianceGrid');
-      grid.innerHTML = hubs.map(h => {
-        const rpt = h.dailyReports[0];
-        if (rpt) {
-          submittedCount++;
-          nationalFuel += Number(rpt.totalFuelConsumedLiters || 0);
-          nationalKm += Number(rpt.totalRoadKmCovered || 0);
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      try {
+        const username = document.getElementById("usernameInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Invalid credentials");
         }
-        return `
-          <div class="p-3 rounded-lg border ${rpt ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'}">
-            <div class="flex justify-between items-start">
-              <span class="font-extrabold text-xs text-slate-900">${h.hubCode}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${rpt ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950'}">
-                ${rpt ? 'SUBMITTED' : 'PENDING'}
-              </span>
+        localStorage.setItem(TOKEN_KEY, data.token);
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        currentUser = data.user;
+        await loadAllPortalData();
+      } catch (err) {
+        loginError.textContent = err.message;
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      currentUser = null;
+      showLogin();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      loadAllPortalData();
+    });
+
+    activeHubSelect.addEventListener("change", async () => {
+      await loadEquipmentForHub(activeHubSelect.value);
+      renderFuelTable();
+      recalculateKpis();
+    });
+
+    async function loadEquipmentForHub(hubId) {
+      const query = hubId ? `?hubId=${encodeURIComponent(hubId)}` : "";
+      const eqRes = await apiFetch(`/api/equipment${query}`);
+      equipmentData = eqRes.equipment || [];
+    }
+
+    async function loadAllPortalData() {
+      showApp();
+      const hubRoleText = currentUser.role === "ADMIN" ? "Central Command Admin" : `${currentUser.hub?.code || "Hub"} Coordinator`;
+      userBadge.textContent = `${currentUser.fullName} (${hubRoleText})`;
+
+      const [hubsRes, stockRes] = await Promise.all([
+        apiFetch("/api/hubs"),
+        apiFetch("/api/fuel-stock"),
+      ]);
+
+      hubsData = hubsRes.hubs || [];
+      fuelStockData = stockRes;
+
+      const hubOptionsHtml = hubsData
+        .map((h) => `<option value="${h.id}">${h.code} — ${h.county} (${h.name})</option>`)
+        .join("");
+      activeHubSelect.innerHTML = hubOptionsHtml;
+      topupHubSelect.innerHTML = hubOptionsHtml;
+
+      const defaultHubId =
+        currentUser.role === "ADMIN"
+          ? hubsData[0]?.id || ""
+          : currentUser.hubId || hubsData[0]?.id || "";
+
+      if (defaultHubId) {
+        activeHubSelect.value = defaultHubId;
+        topupHubSelect.value = defaultHubId;
+      }
+
+      if (currentUser.role === "ADMIN") {
+        adminHubsSection.classList.remove("hidden");
+        renderAdminHubCards();
+      } else {
+        adminHubsSection.classList.add("hidden");
+      }
+
+      renderFuelStockSection();
+      await loadEquipmentForHub(activeHubSelect.value);
+      renderFuelTable();
+      recalculateKpis();
+    }
+
+    function renderAdminHubCards() {
+      const today = reportDateInput.value;
+      const submittedCount = hubsData.filter((h) =>
+        (h.dailyReports || []).some((r) => r.reportDate === today && r.status === "SUBMITTED")
+      ).length;
+
+      document.getElementById("adminSummaryChips").innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Submitted: ${submittedCount} / ${hubsData.length} Hubs</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">National Fuel Stock: ${Number(fuelStockData.totalNationalFuelLiters || 0).toLocaleString()} L</span>
+      `;
+
+      document.getElementById("hubsGrid").innerHTML = hubsData
+        .map((h) => {
+          const isSubmitted = (h.dailyReports || []).some((r) => r.reportDate === today);
+          const summary = h.fuelStockSummary || {};
+          const lowBadge = summary.isLowStock
+            ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-100 text-red-700">LOW STOCK (${summary.estimatedDaysRemaining}d)</span>`
+            : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">~${summary.estimatedDaysRemaining ?? 0}d left</span>`;
+
+          return `
+            <button
+              type="button"
+              data-hub-id="${h.id}"
+              class="hub-card text-left rounded-xl border ${isSubmitted ? "border-emerald-300 bg-emerald-50/40" : "border-amber-200 bg-amber-50/30"} hover:border-slate-400 p-3.5 transition"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900">${h.code}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${isSubmitted ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+                  ${isSubmitted ? "SUBMITTED" : "PENDING"}
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-slate-800 mt-1">${h.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">County: ${h.county} • Fleet: ${h.equipment?.length || 0} units</div>
+              <div class="mt-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">Stock: ${Number(h.fuelStockLiters || 0).toLocaleString()} L</span>
+                ${lowBadge}
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".hub-card").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const hubId = btn.getAttribute("data-hub-id");
+          activeHubSelect.value = hubId;
+          topupHubSelect.value = hubId;
+          await loadEquipmentForHub(hubId);
+          renderFuelTable();
+          recalculateKpis();
+        });
+      });
+    }
+
+    function renderFuelStockSection() {
+      const hubBalances = fuelStockData.hubBalances || [];
+      const countyBalances = fuelStockData.countyBalances || [];
+
+      const lowStockHubs = hubBalances.filter((h) => h.isLowStock).length;
+      const alertBadge = document.getElementById("lowStockAlertBadge");
+      if (lowStockHubs > 0) {
+        alertBadge.textContent = `${lowStockHubs} Hub(s) Low on Fuel`;
+        alertBadge.className = "text-xs font-semibold px-2.5 py-1 rounded bg-red-500/20 text-red-200";
+      } else {
+        alertBadge.textContent = "All Active Hubs Above Threshold";
+        alertBadge.className = "text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300";
+      }
+
+      document.getElementById("countyStockGrid").innerHTML = countyBalances
+        .map((c) => {
+          const critical = c.estimatedDaysRemaining <= 4 || c.lowStockHubs > 0;
+          return `
+            <div class="rounded-lg border ${critical ? "border-red-200 bg-red-50/60" : "border-slate-200 bg-slate-50"} p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">${c.county}</span>
+                <span class="text-[11px] font-bold ${critical ? "text-red-700" : "text-emerald-700"}">
+                  ~${c.estimatedDaysRemaining} days left
+                </span>
+              </div>
+              <div class="text-sm font-bold text-slate-800 mt-1">
+                ${Number(c.totalFuelStockLiters).toLocaleString()} L
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                ${c.hubCount} Hub(s) • Burn ~${c.totalAvgDailyBurnL} L/day
+              </div>
             </div>
-            <p class="text-xs font-semibold text-slate-700 mt-1 truncate">${h.name}</p>
-            <p class="text-[11px] text-slate-500 mt-1">
-              ${rpt ? `Fuel: <b>${Number(rpt.totalFuelConsumedLiters).toFixed(1)}L</b> • Road: <b>${Number(rpt.totalRoadKmCovered).toFixed(2)}km</b>` : `Assigned Fleet: ${h._count.equipment} units`}
-            </p>
-          </div>
-        `;
-      }).join('');
+          `;
+        })
+        .join("");
 
-      document.getElementById('adminSummaryBadges').innerHTML = `
-        <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Submitted: ${submittedCount} / 19 Hubs</span>
-        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full">National Fuel: ${nationalFuel.toFixed(1)} L</span>
-        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full">National Road Work: ${nationalKm.toFixed(2)} km</span>
-      `;
-    }
+      document.getElementById("hubStockTableBody").innerHTML = hubBalances
+        .map((h) => {
+          const statusPill = h.isLowStock
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">Low Stock (&le; ${h.lowStockThresholdL}L)</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Healthy</span>`;
+          return `
+            <tr>
+              <td class="px-3 py-2 font-semibold text-slate-900">${h.hubCode} — ${h.hubName}</td>
+              <td class="px-3 py-2 text-slate-700">${h.county}</td>
+              <td class="px-3 py-2 text-right font-bold text-slate-900">${Number(h.fuelStockLiters).toLocaleString()} L</td>
+              <td class="px-3 py-2 text-right text-slate-600">${Number(h.avgDailyBurnL).toLocaleString()} L</td>
+              <td class="px-3 py-2 text-right font-semibold ${h.estimatedDaysRemaining <= 4 ? "text-red-600" : "text-blue-700"}">${h.estimatedDaysRemaining} days</td>
+              <td class="px-3 py-2">${statusPill}</td>
+            </tr>
+          `;
+        })
+        .join("");
 
-    function renderEquipmentRows(equipmentList, existingReport) {
-      const eqBody = document.getElementById('equipmentTableBody');
-      const oilBody = document.getElementById('oilTableBody');
-
-      const fuelMap = {};
-      const oilMap = {};
-      if (existingReport) {
-        (existingReport.fuelLogs || []).forEach(f => fuelMap[f.equipmentId] = f);
-        (existingReport.oilLubricantLogs || []).forEach(o => oilMap[o.equipmentId] = o);
-        document.getElementById('weatherInput').value = existingReport.weatherCondition || 'Clear / Dry';
-        document.getElementById('generalRemarksInput').value = existingReport.generalRemarks || '';
-      } else {
-        document.getElementById('generalRemarksInput').value = '';
-      }
-
-      eqBody.innerHTML = equipmentList.map(eq => {
-        const saved = fuelMap[eq.id] || {};
-        return `
-          <tr data-eq-id="${eq.id}">
-            <td class="p-2.5">
-              <div class="font-bold text-slate-900">${eq.assetCode}</div>
-              <div class="text-[11px] text-slate-500">${eq.makeModel}</div>
-            </td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${saved.fuelIssuedLiters ?? 0}" oninput="recalculateTotals()" class="fuel-issued w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${saved.fuelConsumedLiters ?? 0}" oninput="recalculateTotals()" class="fuel-consumed w-20 border rounded p-1.5" /></td>
-            <td class="p-2 font-bold text-emerald-700 fuel-remaining">0.0 L</td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${saved.engineHoursWorked ?? 0}" oninput="recalculateTotals()" class="eng-hours w-16 border rounded p-1.5" /></td>
-            <td class="p-2">
-              <select class="phys-status border rounded p-1.5">
-                <option value="OPERATIONAL" ${saved.physicalStatus === 'OPERATIONAL' ? 'selected' : ''}>Operational</option>
-                <option value="STANDBY_WEATHER_LOGISTICS" ${saved.physicalStatus === 'STANDBY_WEATHER_LOGISTICS' ? 'selected' : ''}>Standby</option>
-                <option value="MINOR_MAINTENANCE" ${saved.physicalStatus === 'MINOR_MAINTENANCE' ? 'selected' : ''}>Minor Maintenance</option>
-                <option value="MECHANICAL_BREAKDOWN" ${saved.physicalStatus === 'MECHANICAL_BREAKDOWN' ? 'selected' : ''}>Breakdown</option>
-              </select>
-            </td>
-            <td class="p-2"><input type="text" placeholder="Operator Name" value="${saved.operatorName ?? ''}" class="op-name w-32 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="text" placeholder="Condition / Notes" value="${saved.remarks ?? ''}" class="eq-remarks w-36 border rounded p-1.5" /></td>
-          </tr>
-        `;
-      }).join('');
-
-      oilBody.innerHTML = equipmentList.map(eq => {
-        const o = oilMap[eq.id] || {};
-        return `
-          <tr data-eq-id="${eq.id}">
-            <td class="p-2.5 font-bold text-slate-900">${eq.assetCode}</td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${o.engineOil15W40Liters ?? 0}" class="oil-eng w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${o.hydraulicOilAw68Liters ?? 0}" class="oil-hyd w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${o.gearTransmissionLiters ?? 0}" class="oil-gear w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${o.greaseKg ?? 0}" class="oil-grease w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="number" step="0.1" min="0" value="${o.coolantLiters ?? 0}" class="oil-coolant w-20 border rounded p-1.5" /></td>
-            <td class="p-2"><input type="text" placeholder="Filter / oil service notes" value="${o.remarks ?? ''}" class="oil-remarks w-44 border rounded p-1.5" /></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderRoadRows(existingReport) {
-      const roadBody = document.getElementById('roadTableBody');
-      roadBody.innerHTML = '';
-      const logs = existingReport?.roadWorkLogs || [];
-      if (logs.length === 0) {
-        addRoadRow({ corridorName: currentUser.hub?.primaryCorridor || '' });
-      } else {
-        logs.forEach(r => addRoadRow(r));
+      const selectedHubStock =
+        hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0];
+      if (selectedHubStock) {
+        document.getElementById("kpiStock").textContent = `${Number(selectedHubStock.fuelStockLiters).toLocaleString()} L`;
+        document.getElementById("kpiDaysLeft").textContent = `${selectedHubStock.estimatedDaysRemaining} d`;
       }
     }
 
-    function addRoadRow(data = {}) {
-      const roadBody = document.getElementById('roadTableBody');
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="p-2"><input type="text" placeholder="Corridor Name" value="${data.corridorName || ''}" class="rd-corridor w-44 border rounded p-1.5" /></td>
-        <td class="p-2"><input type="text" placeholder="Start Point / Km" value="${data.startLocation || ''}" class="rd-start w-32 border rounded p-1.5" /></td>
-        <td class="p-2"><input type="text" placeholder="End Point / Km" value="${data.endLocation || ''}" class="rd-end w-32 border rounded p-1.5" /></td>
-        <td class="p-2">
-          <select class="rd-activity border rounded p-1.5">
-            <option value="GRADING" ${data.activityType === 'GRADING' ? 'selected' : ''}>Grading</option>
-            <option value="DITCHING_DRAINAGE" ${data.activityType === 'DITCHING_DRAINAGE' ? 'selected' : ''}>Ditching / Drainage</option>
-            <option value="COMPACTION" ${data.activityType === 'COMPACTION' ? 'selected' : ''}>Compaction</option>
-            <option value="BUSH_CLEARING" ${data.activityType === 'BUSH_CLEARING' ? 'selected' : ''}>Bush Clearing</option>
-            <option value="BACKFILLING_LATERITE" ${data.activityType === 'BACKFILLING_LATERITE' ? 'selected' : ''}>Backfilling / Laterite</option>
-            <option value="CULVERT_INSTALLATION" ${data.activityType === 'CULVERT_INSTALLATION' ? 'selected' : ''}>Culvert Installation</option>
-          </select>
-        </td>
-        <td class="p-2"><input type="number" step="0.01" min="0" value="${data.distanceCoveredKm ?? 0}" oninput="recalculateTotals()" class="rd-km w-20 border rounded p-1.5 font-bold" /></td>
-        <td class="p-2"><input type="text" placeholder="Work details" value="${data.remarks || ''}" class="rd-remarks w-36 border rounded p-1.5" /></td>
-        <td class="p-2 no-print"><button type="button" onclick="this.closest('tr').remove(); recalculateTotals();" class="text-red-500 font-bold">✕</button></td>
-      `;
-      roadBody.appendChild(tr);
+    function renderFuelTable() {
+      const tbody = document.getElementById("fuelTableBody");
+      if (!equipmentData.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-6 text-center text-slate-500">No equipment assigned to this hub.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = equipmentData
+        .map((eq) => {
+          return `
+            <tr class="fuel-row" data-equipment-id="${eq.id}">
+              <td class="px-3 py-2">
+                <div class="font-bold text-slate-900">${eq.assetId}</div>
+                <div class="text-[11px] text-slate-500">${eq.name}</div>
+              </td>
+              <td class="px-3 py-2 text-slate-600 font-mono text-[11px]">${eq.gsaCode || "—"}</td>
+              <td class="px-3 py-2 text-right">
+                <input type="number" step="0.1" min="0" value="0" class="issued-input w-24 rounded border border-slate-300 px-2 py-1 text-right" />
+              </td>
+              <td class="px-3 py-2 text-right">
+                <input type="number" step="0.1" min="0" value="0" class="consumed-input w-24 rounded border border-slate-300 px-2 py-1 text-right" />
+              </td>
+              <td class="px-3 py-2 text-right font-semibold text-emerald-700 remaining-cell">0.0 L</td>
+              <td class="px-3 py-2 text-right">
+                <input type="number" step="0.1" min="0" value="0" class="hours-input w-20 rounded border border-slate-300 px-2 py-1 text-right" />
+              </td>
+              <td class="px-3 py-2">
+                <select class="status-input rounded border border-slate-300 bg-white px-2 py-1">
+                  <option value="Operational" selected>Operational</option>
+                  <option value="Standby">Standby</option>
+                  <option value="Under Maintenance">Under Maintenance</option>
+                  <option value="Breakdown">Breakdown</option>
+                </select>
+              </td>
+              <td class="px-3 py-2">
+                <input
+                  type="text"
+                  value="${eq.assignedOperator || "Unassigned"}"
+                  class="operator-input w-40 rounded border border-slate-300 px-2 py-1"
+                />
+              </td>
+              <td class="px-3 py-2">
+                <input
+                  type="text"
+                  placeholder="Condition / Notes"
+                  class="notes-input w-44 rounded border border-slate-300 px-2 py-1"
+                />
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      tbody.querySelectorAll(".fuel-row").forEach((row) => {
+        const issuedEl = row.querySelector(".issued-input");
+        const consumedEl = row.querySelector(".consumed-input");
+        const remEl = row.querySelector(".remaining-cell");
+        const hoursEl = row.querySelector(".hours-input");
+
+        const updateRow = () => {
+          const issued = Math.max(0, Number(issuedEl.value || 0));
+          const consumed = Math.max(0, Number(consumedEl.value || 0));
+          const rem = Math.max(0, issued - consumed);
+          remEl.textContent = `${rem.toFixed(1)} L`;
+          recalculateKpis();
+        };
+
+        issuedEl.addEventListener("input", updateRow);
+        consumedEl.addEventListener("input", updateRow);
+        hoursEl.addEventListener("input", recalculateKpis);
+      });
     }
 
-    function recalculateTotals() {
-      let sumIssued = 0, sumConsumed = 0, sumRemaining = 0, sumHours = 0, sumKm = 0;
-
-      document.querySelectorAll('#equipmentTableBody tr').forEach(tr => {
-        const issued = parseFloat(tr.querySelector('.fuel-issued').value) || 0;
-        const consumed = parseFloat(tr.querySelector('.fuel-consumed').value) || 0;
-        const rem = Math.max(0, issued - consumed);
-        const hrs = parseFloat(tr.querySelector('.eng-hours').value) || 0;
-
-        tr.querySelector('.fuel-remaining').textContent = `${rem.toFixed(1)} L`;
-        sumIssued += issued;
-        sumConsumed += consumed;
-        sumRemaining += rem;
-        sumHours += hrs;
+    function recalculateKpis() {
+      let totalIssued = 0;
+      let totalConsumed = 0;
+      document.querySelectorAll(".fuel-row").forEach((row) => {
+        totalIssued += Math.max(0, Number(row.querySelector(".issued-input")?.value || 0));
+        totalConsumed += Math.max(0, Number(row.querySelector(".consumed-input")?.value || 0));
       });
-
-      document.querySelectorAll('#roadTableBody tr').forEach(tr => {
-        sumKm += parseFloat(tr.querySelector('.rd-km').value) || 0;
-      });
-
-      document.getElementById('kpiFuelIssued').textContent = `${sumIssued.toFixed(1)} L`;
-      document.getElementById('kpiFuelConsumed').textContent = `${sumConsumed.toFixed(1)} L`;
-      document.getElementById('kpiFuelRemaining').textContent = `${sumRemaining.toFixed(1)} L`;
-      document.getElementById('kpiEngineHours').textContent = `${sumHours.toFixed(1)} hrs`;
-      document.getElementById('kpiRoadKm').textContent = `${sumKm.toFixed(2)} km`;
-
-      document.getElementById('tblSumIssued').textContent = `${sumIssued.toFixed(2)} L`;
-      document.getElementById('tblSumConsumed').textContent = `${sumConsumed.toFixed(2)} L`;
-      document.getElementById('tblSumRemaining').textContent = `${sumRemaining.toFixed(2)} L`;
-      document.getElementById('tblSumHours').textContent = `${sumHours.toFixed(1)} hrs`;
+      document.getElementById("kpiIssued").textContent = `${totalIssued.toFixed(1)} L`;
+      document.getElementById("kpiConsumed").textContent = `${totalConsumed.toFixed(1)} L`;
     }
 
-    async function submitReport(status) {
-      const banner = document.getElementById('submitBanner');
-      banner.classList.add('hidden');
-
-      const fuelLogs = Array.from(document.querySelectorAll('#equipmentTableBody tr')).map(tr => ({
-        equipmentId: tr.dataset.eqId,
-        fuelIssuedLiters: parseFloat(tr.querySelector('.fuel-issued').value) || 0,
-        fuelConsumedLiters: parseFloat(tr.querySelector('.fuel-consumed').value) || 0,
-        engineHoursWorked: parseFloat(tr.querySelector('.eng-hours').value) || 0,
-        physicalStatus: tr.querySelector('.phys-status').value,
-        operatorName: tr.querySelector('.op-name').value,
-        remarks: tr.querySelector('.eq-remarks').value,
-      }));
-
-      const oilLogs = Array.from(document.querySelectorAll('#oilTableBody tr')).map(tr => ({
-        equipmentId: tr.dataset.eqId,
-        engineOil15W40Liters: parseFloat(tr.querySelector('.oil-eng').value) || 0,
-        hydraulicOilAw68Liters: parseFloat(tr.querySelector('.oil-hyd').value) || 0,
-        gearTransmissionLiters: parseFloat(tr.querySelector('.oil-gear').value) || 0,
-        greaseKg: parseFloat(tr.querySelector('.oil-grease').value) || 0,
-        coolantLiters: parseFloat(tr.querySelector('.oil-coolant').value) || 0,
-        remarks: tr.querySelector('.oil-remarks').value,
-      }));
-
-      const roadLogs = Array.from(document.querySelectorAll('#roadTableBody tr'))
-        .map(tr => ({
-          corridorName: tr.querySelector('.rd-corridor').value.trim(),
-          startLocation: tr.querySelector('.rd-start').value.trim() || 'Start',
-          endLocation: tr.querySelector('.rd-end').value.trim() || 'End',
-          activityType: tr.querySelector('.rd-activity').value,
-          distanceCoveredKm: parseFloat(tr.querySelector('.rd-km').value) || 0,
-          remarks: tr.querySelector('.rd-remarks').value.trim(),
-        }))
-        .filter(r => r.corridorName || r.distanceCoveredKm > 0);
+    document.getElementById("topupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const hubId = topupHubSelect.value;
+      const litersAdded = Number(document.getElementById("topupLitersInput").value);
+      const tankerRef = document.getElementById("topupRefInput").value.trim();
+      const notes = document.getElementById("topupNotesInput").value.trim();
 
       try {
-        const res = await apiFetch('/api/reports', {
-          method: 'POST',
-          body: JSON.stringify({
-            reportDate: document.getElementById('reportDateInput').value,
-            status,
-            weatherCondition: document.getElementById('weatherInput').value,
-            generalRemarks: document.getElementById('generalRemarksInput').value,
-            fuelLogs,
-            oilLogs,
-            roadLogs,
-          }),
+        await apiFetch("/api/fuel-stock/topup", {
+          method: "POST",
+          body: JSON.stringify({ hubId, litersAdded, tankerRef, notes }),
         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to submit report');
-
-        banner.textContent = `✓ Official Daily Report (${data.reportCode}) saved & transmitted to Central Command.`;
-        banner.className = 'p-3 rounded-lg text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
-        banner.classList.remove('hidden');
-        if (currentUser.role === 'SYSTEM_ADMIN') loadAdminCompliance(document.getElementById('reportDateInput').value);
+        document.getElementById("topupLitersInput").value = "";
+        document.getElementById("topupRefInput").value = "";
+        document.getElementById("topupNotesInput").value = "";
+        await loadAllPortalData();
       } catch (err) {
-        banner.textContent = `✕ Error: ${err.message}`;
-        banner.className = 'p-3 rounded-lg text-sm font-semibold bg-red-100 text-red-900 border border-red-300';
-        banner.classList.remove('hidden');
+        alert(err.message);
       }
-    }
+    });
+
+    document.getElementById("submitReportBtn").addEventListener("click", async () => {
+      const feedback = document.getElementById("reportFeedback");
+      feedback.classList.add("hidden");
+
+      const fuelLogs = Array.from(document.querySelectorAll(".fuel-row")).map((row) => ({
+        equipmentId: row.getAttribute("data-equipment-id"),
+        fuelIssuedL: Number(row.querySelector(".issued-input").value || 0),
+        fuelConsumedL: Number(row.querySelector(".consumed-input").value || 0),
+        hoursWorked: Number(row.querySelector(".hours-input").value || 0),
+        physicalStatus: row.querySelector(".status-input").value,
+        operatorName: row.querySelector(".operator-input").value.trim(),
+        inspectionNotes: row.querySelector(".notes-input").value.trim(),
+      }));
+
+      const payload = {
+        hubId: activeHubSelect.value,
+        reportDate: reportDateInput.value,
+        tankerReceivedL: Number(document.getElementById("tankerReceivedInput").value || 0),
+        remarks: document.getElementById("reportRemarksInput").value.trim(),
+        fuelLogs,
+      };
+
+      try {
+        const res = await apiFetch("/api/reports", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        feedback.textContent = `Report saved. Updated Hub Stock: ${res.fuelStockSummary?.fuelStockLiters ?? 0} L (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
+        feedback.className = "px-4 pb-3 text-sm font-semibold text-emerald-700";
+        feedback.classList.remove("hidden");
+        document.getElementById("tankerReceivedInput").value = "";
+        await loadAllPortalData();
+      } catch (err) {
+        feedback.textContent = err.message;
+        feedback.className = "px-4 pb-3 text-sm font-semibold text-red-600";
+        feedback.classList.remove("hidden");
+      }
+    });
+
+    // Restore session if present
+    (async function init() {
+      const savedUser = localStorage.getItem(USER_KEY);
+      if (getToken() && savedUser) {
+        try {
+          currentUser = JSON.parse(savedUser);
+          await loadAllPortalData();
+          return;
+        } catch {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+        }
+      }
+      showLogin();
+    })();
   </script>
 </body>
 </html>
