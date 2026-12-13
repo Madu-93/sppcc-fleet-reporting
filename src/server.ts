@@ -77,7 +77,7 @@ function buildFuelStockSummary(hub: {
     fuelStockLiters: Number(hub.fuelStockLiters.toFixed(2)),
     fuelTankerCapacityL: hub.fuelTankerCapacityL,
     lowStockThresholdL: hub.lowStockThresholdL,
-    avgDailyBurnL: effectiveBurn,
+    avgDailyFuelBurnL: effectiveBurn,
     estimatedDaysRemaining,
     isLowStock,
     fillPercent,
@@ -218,7 +218,7 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
         hubCount: number;
         totalFuelStockLiters: number;
         totalCapacityLiters: number;
-        totalAvgDailyBurnL: number;
+        totalavgDailyFuelBurnL: number;
         estimatedDaysRemaining: number;
         lowStockHubs: number;
       }
@@ -230,14 +230,14 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
         hubCount: 0,
         totalFuelStockLiters: 0,
         totalCapacityLiters: 0,
-        totalAvgDailyBurnL: 0,
+        totalavgDailyFuelBurnL: 0,
         estimatedDaysRemaining: 0,
         lowStockHubs: 0,
       };
       current.hubCount += 1;
       current.totalFuelStockLiters = Number((current.totalFuelStockLiters + item.fuelStockLiters).toFixed(2));
       current.totalCapacityLiters += item.fuelTankerCapacityL;
-      current.totalAvgDailyBurnL += item.avgDailyBurnL;
+      current.totalavgDailyFuelBurnL += item.avgDailyFuelBurnL;
       if (item.isLowStock) current.lowStockHubs += 1;
       countyMap.set(item.county, current);
     }
@@ -246,7 +246,7 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
       .map((c) => ({
         ...c,
         estimatedDaysRemaining: Number(
-          (c.totalFuelStockLiters / Math.max(1, c.totalAvgDailyBurnL)).toFixed(1)
+          (c.totalFuelStockLiters / Math.max(1, c.totalavgDailyFuelBurnL)).toFixed(1)
         ),
       }))
       .sort((a, b) => a.county.localeCompare(b.county));
@@ -384,6 +384,7 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
         Math.max(0, openingStock + tankerReceivedL - totalIssuedFromTanker).toFixed(2)
       );
 
+      // Update rolling average daily burn if fuel was issued today
       const updatedAvgBurn =
         totalIssuedFromTanker > 0
           ? Number(((hub.avgDailyFuelBurnL * 4 + totalIssuedFromTanker) / 5).toFixed(1))

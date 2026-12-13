@@ -1,10 +1,10 @@
-import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
 
 export interface AuthUser {
   userId: string;
   username: string;
-  role: 'SYSTEM_ADMIN' | 'HUB_COORDINATOR' | 'VIEWER';
+  role: string;
   hubId: string | null;
 }
 
@@ -17,30 +17,31 @@ declare global {
   }
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sppcc-yellow-machine-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET || "sppcc-yellow-machine-secret-key";
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Authentication required' });
+  if (!header || !header.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Authentication required" });
   }
 
   try {
-    const token = header.split(' ')[1];
+    const token = header.split(" ")[1];
     const decoded = jwt.verify(token, JWT_SECRET) as AuthUser;
     req.user = decoded;
 
-    if (decoded.role === 'HUB_COORDINATOR') {
+    const isAdmin = decoded.role === "ADMIN" || decoded.role === "SYSTEM_ADMIN";
+    if (!isAdmin) {
       if (!decoded.hubId) {
-        return res.status(403).json({ error: 'Hub Coordinator is not assigned to a Hub.' });
+        return res.status(403).json({ error: "Hub Coordinator is not assigned to a Hub." });
       }
       req.scopedHubId = decoded.hubId;
     } else {
-      req.scopedHubId = (req.query.hubId as string) || null;
+      req.scopedHubId = typeof req.query.hubId === "string" ? req.query.hubId : null;
     }
 
-    next();
+    return next();
   } catch {
-    return res.status(401).json({ error: 'Invalid or expired session token' });
+    return res.status(401).json({ error: "Invalid or expired session token" });
   }
 }
