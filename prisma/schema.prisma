@@ -7,241 +7,120 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  SYSTEM_ADMIN
-  HUB_COORDINATOR
-  VIEWER
-}
-
-enum EquipmentType {
-  EXCAVATOR
-  BULLDOZER
-  MOTOR_GRADER
-  WHEEL_LOADER
-  VIBRATORY_ROLLER
-  BACKHOE_LOADER
-  DUMP_TRUCK
-  WATER_BOWSER
-  FUEL_TANKER
-  LOWBED_TRAILER
-  SERVICE_PICKUP
-  CRANE_TRUCK
-  COMPACTOR
-  OTHER
-}
-
-enum PhysicalStatus {
-  OPERATIONAL
-  STANDBY_WEATHER_LOGISTICS
-  MINOR_MAINTENANCE
-  MECHANICAL_BREAKDOWN
-  TRANSFERRED
-}
-
-enum ReportStatus {
-  DRAFT
-  SUBMITTED
-  VERIFIED
-  FLAGGED
-}
-
-enum RoadWorkActivity {
-  GRADING
-  DITCHING_DRAINAGE
-  COMPACTION
-  BUSH_CLEARING
-  BACKFILLING_LATERITE
-  CULVERT_INSTALLATION
-  BRIDGE_APPROACH_WORK
-  SCARIFYING
-  OTHER
-}
-
-enum ShiftType {
-  DAY_SHIFT
-  NIGHT_SHIFT
-  FULL_DAY
-}
-
 model Hub {
-  id              String        @id @default(cuid())
-  hubCode         String        @unique
-  name            String        @unique
-  county          String
-  baseLocation    String
-  primaryCorridor String?
-  isActive        Boolean       @default(true)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  users           User[]
-  equipment       Equipment[]
-  dailyReports    DailyReport[]
-
-  @@index([county])
-  @@index([hubCode])
+  id                     String         @id @default(cuid())
+  code                   String         @unique
+  name                   String
+  county                 String
+  location               String
+  fuelStockLiters        Float          @default(0)
+  fuelTankerCapacityL    Float          @default(10000)
+  lowStockThresholdL     Float          @default(1500)
+  avgDailyFuelBurnL      Float          @default(250)
+  users                  User[]
+  equipment              Equipment[]
+  dailyReports           DailyReport[]
+  fuelStockTransactions  FuelStockLog[]
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
 }
 
 model User {
-  id               String        @id @default(cuid())
-  email            String        @unique
-  username         String        @unique
-  passwordHash     String
-  fullName         String
-  phone            String?
-  role             UserRole      @default(HUB_COORDINATOR)
-  isActive         Boolean       @default(true)
-  lastLoginAt      DateTime?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  hubId            String?
-  hub              Hub?          @relation(fields: [hubId], references: [id], onDelete: Restrict)
-  submittedReports DailyReport[] @relation("ReportSubmittedBy")
-  verifiedReports  DailyReport[] @relation("ReportVerifiedBy")
-
-  @@index([hubId])
-  @@index([role])
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  role         String   @default("HUB_USER")
+  hubId        String?
+  hub          Hub?     @relation(fields: [hubId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Equipment {
-  id               String            @id @default(cuid())
-  assetCode        String            @unique
-  chassisSerial    String?           @unique
-  plateNumber      String?
-  trackerImei      String?           @unique
-  equipmentType    EquipmentType
-  makeModel        String
-  year             Int?
-  currentStatus    PhysicalStatus    @default(OPERATIONAL)
-  currentHourMtr   Decimal           @default(0) @db.Decimal(10, 2)
-  notes            String?
-  isActive         Boolean           @default(true)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id               String         @id @default(cuid())
+  assetId          String         @unique
+  equipCode        String
+  name             String
+  model            String
+  gsaCode          String?
+  assignedOperator String         @default("Unassigned")
+  status           String         @default("OPERATIONAL")
   hubId            String
-  hub              Hub               @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  hub              Hub            @relation(fields: [hubId], references: [id])
   fuelLogs         FuelLog[]
-  oilLubricantLogs OilLubricantLog[]
-  roadWorkLogs     RoadWorkLog[]
-
-  @@index([hubId])
-  @@index([equipmentType])
-  @@index([currentStatus])
+  oilLogs          OilLubricantLog[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 }
 
 model DailyReport {
-  id                          String            @id @default(cuid())
-  reportCode                  String            @unique
-  reportDate                  DateTime          @db.Date
-  status                      ReportStatus      @default(DRAFT)
-  totalFuelIssuedLiters       Decimal           @default(0) @db.Decimal(10, 2)
-  totalFuelConsumedLiters     Decimal           @default(0) @db.Decimal(10, 2)
-  totalFuelRemainingLiters    Decimal           @default(0) @db.Decimal(10, 2)
-  totalEngineHours            Decimal           @default(0) @db.Decimal(10, 2)
-  totalRoadKmCovered          Decimal           @default(0) @db.Decimal(10, 3)
-  operationalCount            Int               @default(0)
-  standbyCount                Int               @default(0)
-  maintenanceCount            Int               @default(0)
-  breakdownCount              Int               @default(0)
-  hubDepotDieselOpeningLiters Decimal?          @db.Decimal(10, 2)
-  hubDepotDieselClosingLiters Decimal?          @db.Decimal(10, 2)
-  weatherCondition            String?
-  generalRemarks              String?           @db.Text
-  adminReviewNotes            String?           @db.Text
-  hubId                       String
-  hub                         Hub               @relation(fields: [hubId], references: [id], onDelete: Restrict)
-  submittedById               String
-  submittedBy                 User              @relation("ReportSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
-  submittedAt                 DateTime?
-  verifiedById                String?
-  verifiedBy                  User?             @relation("ReportVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
-  verifiedAt                  DateTime?
-  createdAt                   DateTime          @default(now())
-  updatedAt                   DateTime          @updatedAt
-  fuelLogs                    FuelLog[]
-  oilLubricantLogs            OilLubricantLog[]
-  roadWorkLogs                RoadWorkLog[]
+  id                       String            @id @default(cuid())
+  reportDate               String
+  hubId                    String
+  hub                      Hub               @relation(fields: [hubId], references: [id])
+  submittedById            String?
+  status                   String            @default("SUBMITTED")
+  hubDepotDieselOpeningL   Float             @default(0)
+  hubDepotDieselReceivedL  Float             @default(0)
+  hubDepotDieselClosingL   Float             @default(0)
+  remarks                  String?
+  fuelLogs                 FuelLog[]
+  oilLogs                  OilLubricantLog[]
+  roadWorkLogs             RoadWorkLog[]
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
 
   @@unique([hubId, reportDate])
-  @@index([reportDate])
-  @@index([status])
-  @@index([hubId, status])
 }
 
 model FuelLog {
-  id                      String         @id @default(cuid())
-  openingFuelLiters       Decimal        @default(0) @db.Decimal(8, 2)
-  fuelIssuedLiters        Decimal        @default(0) @db.Decimal(8, 2)
-  fuelConsumedLiters      Decimal        @default(0) @db.Decimal(8, 2)
-  remainingFuelLiters     Decimal        @default(0) @db.Decimal(8, 2)
-  hourMeterStart          Decimal?       @db.Decimal(10, 2)
-  hourMeterEnd            Decimal?       @db.Decimal(10, 2)
-  engineHoursWorked       Decimal        @default(0) @db.Decimal(6, 2)
-  burnRateLitersPerHr     Decimal?       @db.Decimal(6, 2)
-  physicalStatus          PhysicalStatus @default(OPERATIONAL)
-  physicalInspectionNotes String?        @db.Text
-  operatorName            String
-  operatorBadge           String?
-  operatorPhone           String?
-  shift                   ShiftType      @default(DAY_SHIFT)
-  remarks                 String?        @db.Text
-  dailyReportId           String
-  dailyReport             DailyReport    @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
-  equipmentId             String
-  equipment               Equipment      @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
-  createdAt               DateTime       @default(now())
-  updatedAt               DateTime       @updatedAt
-
-  @@unique([dailyReportId, equipmentId])
-  @@index([equipmentId])
-  @@index([physicalStatus])
+  id              String      @id @default(cuid())
+  dailyReportId   String
+  dailyReport     DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  equipmentId     String
+  equipment       Equipment   @relation(fields: [equipmentId], references: [id])
+  fuelIssuedL     Float       @default(0)
+  fuelConsumedL   Float       @default(0)
+  fuelRemainingL  Float       @default(0)
+  hoursWorked     Float       @default(0)
+  physicalStatus  String      @default("Operational")
+  operatorName    String?
+  inspectionNotes String?
 }
 
 model OilLubricantLog {
-  id                      String      @id @default(cuid())
-  engineOil15W40Liters    Decimal     @default(0) @db.Decimal(6, 2)
-  hydraulicOilAw68Liters  Decimal     @default(0) @db.Decimal(6, 2)
-  gearTransmissionLiters  Decimal     @default(0) @db.Decimal(6, 2)
-  coolantLiters           Decimal     @default(0) @db.Decimal(6, 2)
-  greaseKg                Decimal     @default(0) @db.Decimal(6, 2)
-  oilFilterReplaced       Boolean     @default(false)
-  fuelFilterReplaced      Boolean     @default(false)
-  hydraulicFilterReplaced Boolean     @default(false)
-  remarks                 String?     @db.Text
-  dailyReportId           String
-  dailyReport             DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
-  equipmentId             String
-  equipment               Equipment   @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
-  createdAt               DateTime    @default(now())
-  updatedAt               DateTime    @updatedAt
-
-  @@unique([dailyReportId, equipmentId])
-  @@index([equipmentId])
+  id              String      @id @default(cuid())
+  dailyReportId   String
+  dailyReport     DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  equipmentId     String
+  equipment       Equipment   @relation(fields: [equipmentId], references: [id])
+  engineOil15w40L Float       @default(0)
+  hydraulicAw68L  Float       @default(0)
+  gearOilL        Float       @default(0)
+  greaseKg        Float       @default(0)
+  coolantL        Float       @default(0)
+  serviceNotes    String?
 }
 
 model RoadWorkLog {
-  id                  String           @id @default(cuid())
-  corridorName        String
-  startLocation       String
-  endLocation         String
-  startGpsLat         Decimal?         @db.Decimal(10, 7)
-  startGpsLng         Decimal?         @db.Decimal(10, 7)
-  endGpsLat           Decimal?         @db.Decimal(10, 7)
-  endGpsLng           Decimal?         @db.Decimal(10, 7)
-  activityType        RoadWorkActivity
-  distanceCoveredKm   Decimal          @db.Decimal(8, 3)
-  cumulativeSectionKm Decimal?         @db.Decimal(8, 3)
-  roadWidthMeters     Decimal?         @db.Decimal(5, 2)
-  culvertsInstalled   Int              @default(0)
-  lateriteLoads       Int              @default(0)
-  remarks             String?          @db.Text
-  dailyReportId       String
-  dailyReport         DailyReport      @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
-  leadEquipmentId     String?
-  leadEquipment       Equipment?       @relation(fields: [leadEquipmentId], references: [id], onDelete: SetNull)
-  createdAt           DateTime         @default(now())
-  updatedAt           DateTime         @updatedAt
+  id            String      @id @default(cuid())
+  dailyReportId String
+  dailyReport   DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  corridorName  String
+  activityType  String
+  kmCompleted   Float       @default(0)
+  notes         String?
+}
 
-  @@index([dailyReportId])
-  @@index([corridorName])
-  @@index([activityType])
+model FuelStockLog {
+  id                  String   @id @default(cuid())
+  hubId               String
+  hub                 Hub      @relation(fields: [hubId], references: [id])
+  entryType           String   // TANKER_TOPUP | DAILY_ISSUE | ADJUSTMENT
+  deltaLiters         Float    // positive for tanker delivery, negative for fuel issued
+  balanceAfterLiters  Float
+  tankerRef           String?
+  notes               String?
+  recordedAt          DateTime @default(now())
 }
