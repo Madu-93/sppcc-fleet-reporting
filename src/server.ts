@@ -51,10 +51,10 @@ function authenticateToken(req: Request, res: Response, next: NextFunction) {
 
 function buildFuelStockSummary(hub: {
   id: string;
-  code: string;
+  code: string | null;
   name: string;
   county: string;
-  location: string;
+  location: string | null;
   fuelStockLiters: number;
   fuelTankerCapacityL: number;
   lowStockThresholdL: number;
