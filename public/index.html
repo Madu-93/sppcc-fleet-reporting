@@ -750,18 +750,67 @@
       });
     }
 
+    let portalState = {
+      hubs: [],
+      reports: [],
+      fuelLogs: [],
+    };
+
+    function setPortalData({ hubs = [], reports = [], fuelLogs = [] } = {}) {
+      portalState = {
+        hubs: Array.isArray(hubs) ? hubs : [],
+        reports: Array.isArray(reports) ? reports : [],
+        fuelLogs: Array.isArray(fuelLogs) ? fuelLogs : [],
+      };
+      recalculateKpis();
+    }
+
+    function toNonNegativeNum(val) {
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+
     function recalculateKpis() {
-      let totalIssued = 0;
-      let totalConsumed = 0;
+      const { hubs, reports, fuelLogs } = portalState;
+
+      let formIssued = 0;
+      let formConsumed = 0;
       document.querySelectorAll(".fuel-row").forEach((row) => {
-        totalIssued += Math.max(0, Number(row.querySelector(".issued-input")?.value || 0));
-        totalConsumed += Math.max(0, Number(row.querySelector(".consumed-input")?.value || 0));
+        formIssued += toNonNegativeNum(row.querySelector(".issued-input")?.value);
+        formConsumed += toNonNegativeNum(row.querySelector(".consumed-input")?.value);
       });
 
-      let totalWorkKm = 0;
+      let formWorkKm = 0;
       document.querySelectorAll(".work-row").forEach((row) => {
-        totalWorkKm += Math.max(0, Number(row.querySelector(".work-km")?.value || 0));
+        formWorkKm += toNonNegativeNum(row.querySelector(".work-km")?.value);
       });
+
+      const baseIssued = hubs.reduce(
+        (sum, h) => sum + toNonNegativeNum(h.fuelTankerCapacityL ?? h.fuelReceivedL),
+        0
+      );
+
+      const hubUsedToDate = hubs.reduce(
+        (sum, h) => sum + toNonNegativeNum(h.fuelUsedToDateL),
+        0
+      );
+      const logConsumed = fuelLogs.reduce(
+        (sum, f) => sum + toNonNegativeNum(f.fuelConsumedL ?? f.fuelIssuedL),
+        0
+      );
+      const baseConsumed = hubUsedToDate > 0 ? hubUsedToDate : logConsumed;
+
+      const baseWorkKm = reports.reduce((sum, r) => {
+        const logs = Array.isArray(r.roadWorkLogs) ? r.roadWorkLogs : [];
+        return (
+          sum +
+          logs.reduce((rSum, w) => rSum + toNonNegativeNum(w.kmCompleted), 0)
+        );
+      }, 0);
+
+      const totalIssued = baseIssued + formIssued;
+      const totalConsumed = baseConsumed + formConsumed;
+      const totalWorkKm = baseWorkKm + formWorkKm;
 
       document.getElementById("kpiIssued").textContent = `${totalIssued.toFixed(1)} ${UNIT}`;
       document.getElementById("kpiConsumed").textContent = `${totalConsumed.toFixed(1)} ${UNIT}`;
