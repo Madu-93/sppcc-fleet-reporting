@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "SPPCC 19-Hub Yellow Machine Fleet & Operations Reporting System",
   "main": "dist/server.js",
- "scripts": {
+  "scripts": {
     "build": "npx prisma generate && tsc",
     "start": "npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts && node dist/server.js",
     "seed": "npx tsx prisma/seed.ts",
@@ -24,8 +24,5 @@
     "prisma": "6.4.1",
     "tsx": "^4.16.2",
     "typescript": "^5.5.2"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12"
   }
 }

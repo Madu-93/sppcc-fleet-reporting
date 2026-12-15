@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import path from "path";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 dotenv.config();
 
@@ -218,7 +218,7 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
         hubCount: number;
         totalFuelStockLiters: number;
         totalCapacityLiters: number;
-        totalavgDailyFuelBurnL: number;
+        totalAvgDailyFuelBurnL: number;
         estimatedDaysRemaining: number;
         lowStockHubs: number;
       }
@@ -230,14 +230,14 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
         hubCount: 0,
         totalFuelStockLiters: 0,
         totalCapacityLiters: 0,
-        totalavgDailyFuelBurnL: 0,
+        totalAvgDailyFuelBurnL: 0,
         estimatedDaysRemaining: 0,
         lowStockHubs: 0,
       };
       current.hubCount += 1;
       current.totalFuelStockLiters = Number((current.totalFuelStockLiters + item.fuelStockLiters).toFixed(2));
       current.totalCapacityLiters += item.fuelTankerCapacityL;
-      current.totalavgDailyFuelBurnL += item.avgDailyFuelBurnL;
+      current.totalAvgDailyFuelBurnL += item.avgDailyFuelBurnL;
       if (item.isLowStock) current.lowStockHubs += 1;
       countyMap.set(item.county, current);
     }
@@ -246,7 +246,7 @@ app.get("/api/fuel-stock", authenticateToken, async (req: Request, res: Response
       .map((c) => ({
         ...c,
         estimatedDaysRemaining: Number(
-          (c.totalFuelStockLiters / Math.max(1, c.totalavgDailyFuelBurnL)).toFixed(1)
+          (c.totalFuelStockLiters / Math.max(1, c.totalAvgDailyFuelBurnL)).toFixed(1)
         ),
       }))
       .sort((a, b) => a.county.localeCompare(b.county));
@@ -367,11 +367,34 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
     const incomingOilLogs = Array.isArray(body.oilLogs) ? body.oilLogs : [];
     const incomingRoadLogs = Array.isArray(body.roadWorkLogs) ? body.roadWorkLogs : [];
 
-    const totalIssuedFromTanker = incomingFuelLogs.reduce(
-      (sum, row) => sum + Math.max(0, Number(row.fuelIssuedL || 0)),
-      0
+    const requestedEquipmentIds = Array.from(
+      new Set([
+        ...incomingFuelLogs.map((r) => r.equipmentId).filter(Boolean),
+        ...incomingOilLogs.map((r) => r.equipmentId).filter(Boolean),
+      ])
     );
-    const tankerReceivedL = Math.max(0, Number(body.tankerReceivedL || 0));
+
+    if (requestedEquipmentIds.length > 0) {
+      const existingEquipment = await prisma.equipment.findMany({
+        where: { id: { in: requestedEquipmentIds } },
+        select: { id: true },
+      });
+      const validIds = new Set(existingEquipment.map((e) => e.id));
+      const invalidIds = requestedEquipmentIds.filter((id) => !validIds.has(id));
+      if (invalidIds.length > 0) {
+        return res.status(400).json({
+          error: "Invalid equipmentId in report logs",
+          invalidEquipmentIds: invalidIds,
+        });
+      }
+    }
+
+    const totalIssuedFromTanker = Number(
+      incomingFuelLogs
+        .reduce((sum, row) => sum + Math.max(0, Number(row.fuelIssuedL || 0)), 0)
+        .toFixed(2)
+    );
+    const tankerReceivedL = Number(Math.max(0, Number(body.tankerReceivedL || 0)).toFixed(2));
 
     const result = await prisma.$transaction(async (tx) => {
       const hub = await tx.hub.findUnique({ where: { id: targetHubId } });
@@ -379,12 +402,41 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
         throw new Error("HUB_NOT_FOUND");
       }
 
-      const openingStock = Number(hub.fuelStockLiters.toFixed(2));
+      const existingReport = await tx.dailyReport.findUnique({
+        where: {
+          hubId_reportDate: {
+            hubId: hub.id,
+            reportDate,
+          },
+        },
+        include: {
+          fuelLogs: true,
+        },
+      });
+
+      const priorReceivedL = existingReport
+        ? Number(existingReport.hubDepotDieselReceivedL.toFixed(2))
+        : 0;
+      const priorIssuedFromTanker = existingReport
+        ? Number(
+            existingReport.fuelLogs
+              .reduce((sum, row) => sum + Math.max(0, Number(row.fuelIssuedL || 0)), 0)
+              .toFixed(2)
+          )
+        : 0;
+
+      const priorNetChange = priorReceivedL - priorIssuedFromTanker;
+      const newNetChange = tankerReceivedL - totalIssuedFromTanker;
+      const netStockDelta = Number((newNetChange - priorNetChange).toFixed(2));
+
+      const openingStock = existingReport
+        ? Number(existingReport.hubDepotDieselOpeningL.toFixed(2))
+        : Number(hub.fuelStockLiters.toFixed(2));
+
       const closingStock = Number(
-        Math.max(0, openingStock + tankerReceivedL - totalIssuedFromTanker).toFixed(2)
+        Math.max(0, Number(hub.fuelStockLiters.toFixed(2)) + netStockDelta).toFixed(2)
       );
 
-      // Update rolling average daily burn if fuel was issued today
       const updatedAvgBurn =
         totalIssuedFromTanker > 0
           ? Number(((hub.avgDailyFuelBurnL * 4 + totalIssuedFromTanker) / 5).toFixed(1))
@@ -503,26 +555,35 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
         },
       });
 
-      if (tankerReceivedL > 0) {
+      const receivedDelta = Number((tankerReceivedL - priorReceivedL).toFixed(2));
+      if (receivedDelta !== 0) {
+        const balanceAfterTopup = Number(
+          Math.max(0, Number(hub.fuelStockLiters.toFixed(2)) + receivedDelta).toFixed(2)
+        );
         await tx.fuelStockLog.create({
           data: {
             hubId: hub.id,
             entryType: "TANKER_TOPUP",
-            deltaLiters: tankerReceivedL,
-            balanceAfterLiters: Number((openingStock + tankerReceivedL).toFixed(2)),
-            notes: `Daily report (${reportDate}) fuel tanker top-up`,
+            deltaLiters: receivedDelta,
+            balanceAfterLiters: balanceAfterTopup,
+            notes: existingReport
+              ? `Daily report (${reportDate}) revised fuel tanker top-up (was ${priorReceivedL}L, now ${tankerReceivedL}L)`
+              : `Daily report (${reportDate}) fuel tanker top-up`,
           },
         });
       }
 
-      if (totalIssuedFromTanker > 0) {
+      const issuedDelta = Number((totalIssuedFromTanker - priorIssuedFromTanker).toFixed(2));
+      if (issuedDelta !== 0) {
         await tx.fuelStockLog.create({
           data: {
             hubId: hub.id,
             entryType: "DAILY_ISSUE",
-            deltaLiters: -Number(totalIssuedFromTanker.toFixed(2)),
+            deltaLiters: -issuedDelta,
             balanceAfterLiters: closingStock,
-            notes: `Daily report (${reportDate}) fuel issued across ${incomingFuelLogs.filter((r) => (r.fuelIssuedL || 0) > 0).length} equipment unit(s)`,
+            notes: existingReport
+              ? `Daily report (${reportDate}) revised fuel issued (was ${priorIssuedFromTanker}L, now ${totalIssuedFromTanker}L)`
+              : `Daily report (${reportDate}) fuel issued across ${incomingFuelLogs.filter((r) => (r.fuelIssuedL || 0) > 0).length} equipment unit(s)`,
           },
         });
       }
@@ -538,6 +599,9 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
     if (error instanceof Error && error.message === "HUB_NOT_FOUND") {
       return res.status(404).json({ error: "Hub not found" });
     }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+      return res.status(400).json({ error: "Referenced record does not exist" });
+    }
     console.error("POST /api/reports error:", error);
     return res.status(500).json({ error: "Failed to save daily report" });
   }
@@ -547,6 +611,13 @@ app.get("*", (_req: Request, res: Response) => {
   res.sendFile(path.join(__dirname, "../public/index.html"));
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`SPPCC Fleet Server running on port ${PORT}`);
+});
+
+process.on("SIGTERM", async () => {
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
 });

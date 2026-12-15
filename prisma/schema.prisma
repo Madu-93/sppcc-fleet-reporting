@@ -8,21 +8,21 @@ datasource db {
 }
 
 model Hub {
-  id                     String         @id @default(cuid())
-  code                   String?        @unique
-  name                   String
-  county                 String
-  location               String?
-  fuelStockLiters        Float          @default(0)
-  fuelTankerCapacityL    Float          @default(10000)
-  lowStockThresholdL     Float          @default(1500)
-  avgDailyFuelBurnL      Float          @default(250)
-  users                  User[]
-  equipment              Equipment[]
-  dailyReports           DailyReport[]
-  fuelStockTransactions  FuelStockLog[]
-  createdAt              DateTime       @default(now())
-  updatedAt              DateTime       @updatedAt
+  id                    String         @id @default(cuid())
+  code                  String?        @unique
+  name                  String
+  county                String
+  location              String?
+  fuelStockLiters       Float          @default(0)
+  fuelTankerCapacityL   Float          @default(10000)
+  lowStockThresholdL    Float          @default(1500)
+  avgDailyFuelBurnL     Float          @default(250)
+  users                 User[]
+  equipment             Equipment[]
+  dailyReports          DailyReport[]
+  fuelStockTransactions FuelStockLog[]
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
 }
 
 model User {
@@ -55,21 +55,21 @@ model Equipment {
 }
 
 model DailyReport {
-  id                       String            @id @default(cuid())
-  reportDate               String
-  hubId                    String
-  hub                      Hub               @relation(fields: [hubId], references: [id])
-  submittedById            String?
-  status                   String            @default("SUBMITTED")
-  hubDepotDieselOpeningL   Float             @default(0)
-  hubDepotDieselReceivedL  Float             @default(0)
-  hubDepotDieselClosingL   Float             @default(0)
-  remarks                  String?
-  fuelLogs                 FuelLog[]
-  oilLogs                  OilLubricantLog[]
-  roadWorkLogs             RoadWorkLog[]
-  createdAt                DateTime          @default(now())
-  updatedAt                DateTime          @updatedAt
+  id                      String            @id @default(cuid())
+  reportDate              String
+  hubId                   String
+  hub                     Hub               @relation(fields: [hubId], references: [id])
+  submittedById           String?
+  status                  String            @default("SUBMITTED")
+  hubDepotDieselOpeningL  Float             @default(0)
+  hubDepotDieselReceivedL Float             @default(0)
+  hubDepotDieselClosingL  Float             @default(0)
+  remarks                 String?
+  fuelLogs                FuelLog[]
+  oilLogs                 OilLubricantLog[]
+  roadWorkLogs            RoadWorkLog[]
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
 
   @@unique([hubId, reportDate])
 }
@@ -114,13 +114,13 @@ model RoadWorkLog {
 }
 
 model FuelStockLog {
-  id                  String   @id @default(cuid())
-  hubId               String
-  hub                 Hub      @relation(fields: [hubId], references: [id])
-  entryType           String   // TANKER_TOPUP | DAILY_ISSUE | ADJUSTMENT
-  deltaLiters         Float    // positive for tanker delivery, negative for fuel issued
-  balanceAfterLiters  Float
-  tankerRef           String?
-  notes               String?
-  recordedAt          DateTime @default(now())
+  id                 String   @id @default(cuid())
+  hubId              String
+  hub                Hub      @relation(fields: [hubId], references: [id])
+  entryType          String
+  deltaLiters        Float
+  balanceAfterLiters Float
+  tankerRef          String?
+  notes              String?
+  recordedAt         DateTime @default(now())
 }

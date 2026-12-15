@@ -27,25 +27,25 @@ interface FleetSeedRow {
 }
 
 const HUBS: HubSeedDef[] = [
-  { accountUsername: "hub01", code: "HUB-01", hubCode: "BOM-H1", name: "Hub 01 â€” Bomi Hub 1", county: "Bomi", location: "Tubmanburg / Bomi", initialStockL: 4800, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
-  { accountUsername: "hub02", code: "HUB-02", hubCode: "BON-H1", name: "Hub 02 â€” Bong Hub 1", county: "Bong", location: "Gbarnga / Bong", initialStockL: 5200, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 280 },
-  { accountUsername: "hub03", code: "HUB-03", hubCode: "BON-H2", name: "Hub 03 â€” Bong Hub 2", county: "Bong", location: "Bong South Corridor", initialStockL: 4100, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
-  { accountUsername: "hub04", code: "HUB-04", hubCode: "GBP-H1", name: "Hub 04 â€” Gbarpolu Hub 1", county: "Gbarpolu", location: "Bopolu / Gbarpolu", initialStockL: 3600, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
-  { accountUsername: "hub05", code: "HUB-05", hubCode: "GBA-H1", name: "Hub 05 â€” Grand Bassa Hub 1", county: "Grand Bassa", location: "Buchanan / Grand Bassa", initialStockL: 5000, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 270 },
-  { accountUsername: "hub06", code: "HUB-06", hubCode: "GBA-H2", name: "Hub 06 â€” Grand Bassa Hub 2", county: "Grand Bassa", location: "Grand Bassa Corridor 2", initialStockL: 3900, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
-  { accountUsername: "hub07", code: "HUB-07", hubCode: "GCM-H1", name: "Hub 07 â€” Grand Cape Mount Hub 1", county: "Grand Cape Mount", location: "Robertsport / Grand Cape Mount", initialStockL: 4300, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 240 },
-  { accountUsername: "hub08", code: "HUB-08", hubCode: "GGD-H1", name: "Hub 08 â€” Grand Gedeh Hub 1", county: "Grand Gedeh", location: "Zwedru / Grand Gedeh", initialStockL: 3800, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
-  { accountUsername: "hub09", code: "HUB-09", hubCode: "GKR-H1", name: "Hub 09 â€” Grand Kru Hub 1", county: "Grand Kru", location: "Barclayville / Grand Kru", initialStockL: 3200, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 230 },
-  { accountUsername: "hub10", code: "HUB-10", hubCode: "LOF-H1", name: "Hub 10 â€” Lofa Hub 1", county: "Lofa", location: "Voinjama / Lofa", initialStockL: 5400, tankerCapacityL: 10000, lowStockThresholdL: 1600, avgDailyBurnL: 290 },
-  { accountUsername: "hub11", code: "HUB-11", hubCode: "LOF-H2", name: "Hub 11 â€” Lofa Hub 2", county: "Lofa", location: "Foya / Lofa South", initialStockL: 4400, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
-  { accountUsername: "hub12", code: "HUB-12", hubCode: "MRG-H1", name: "Hub 12 â€” Margibi Hub 1", county: "Margibi", location: "Kakata / Margibi", initialStockL: 4900, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
-  { accountUsername: "hub13", code: "HUB-13", hubCode: "MRY-H1", name: "Hub 13 â€” Maryland Hub 1", county: "Maryland", location: "Harper / Maryland", initialStockL: 3700, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
-  { accountUsername: "hub14", code: "HUB-14", hubCode: "MON-H1", name: "Hub 14 â€” Montserrado Hub 1", county: "Montserrado", location: "Monrovia / Montserrado", initialStockL: 6000, tankerCapacityL: 12000, lowStockThresholdL: 1800, avgDailyBurnL: 310 },
-  { accountUsername: "hub15", code: "HUB-15", hubCode: "NIM-H1", name: "Hub 15 â€” Nimba Hub 1", county: "Nimba", location: "Sanniquellie / Nimba", initialStockL: 5300, tankerCapacityL: 10000, lowStockThresholdL: 1600, avgDailyBurnL: 280 },
-  { accountUsername: "hub16", code: "HUB-16", hubCode: "NIM-H2", name: "Hub 16 â€” Nimba Hub 2", county: "Nimba", location: "Tappita / Nimba South", initialStockL: 4200, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
-  { accountUsername: "hub17", code: "HUB-17", hubCode: "RGE-H1", name: "Hub 17 â€” River Gee Hub 1", county: "River Gee", location: "Fish Town / River Gee", initialStockL: 3400, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 230 },
-  { accountUsername: "hub18", code: "HUB-18", hubCode: "RVC-H1", name: "Hub 18 â€” Rivercess Hub 1", county: "Rivercess", location: "Cestos City / Rivercess", initialStockL: 3500, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
-  { accountUsername: "hub19", code: "HUB-19", hubCode: "SIN-H1", name: "Hub 19 â€” Sinoe Hub 1", county: "Sinoe", location: "Greenville / Sinoe", initialStockL: 4000, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
+  { accountUsername: "hub01", code: "HUB-01", hubCode: "BOM-H1", name: "Hub 01 — Bomi Hub 1", county: "Bomi", location: "Tubmanburg / Bomi", initialStockL: 4800, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
+  { accountUsername: "hub02", code: "HUB-02", hubCode: "BON-H1", name: "Hub 02 — Bong Hub 1", county: "Bong", location: "Gbarnga / Bong", initialStockL: 5200, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 280 },
+  { accountUsername: "hub03", code: "HUB-03", hubCode: "BON-H2", name: "Hub 03 — Bong Hub 2", county: "Bong", location: "Bong South Corridor", initialStockL: 4100, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
+  { accountUsername: "hub04", code: "HUB-04", hubCode: "GBP-H1", name: "Hub 04 — Gbarpolu Hub 1", county: "Gbarpolu", location: "Bopolu / Gbarpolu", initialStockL: 3600, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
+  { accountUsername: "hub05", code: "HUB-05", hubCode: "GBA-H1", name: "Hub 05 — Grand Bassa Hub 1", county: "Grand Bassa", location: "Buchanan / Grand Bassa", initialStockL: 5000, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 270 },
+  { accountUsername: "hub06", code: "HUB-06", hubCode: "GBA-H2", name: "Hub 06 — Grand Bassa Hub 2", county: "Grand Bassa", location: "Grand Bassa Corridor 2", initialStockL: 3900, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
+  { accountUsername: "hub07", code: "HUB-07", hubCode: "GCM-H1", name: "Hub 07 — Grand Cape Mount Hub 1", county: "Grand Cape Mount", location: "Robertsport / Grand Cape Mount", initialStockL: 4300, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 240 },
+  { accountUsername: "hub08", code: "HUB-08", hubCode: "GGD-H1", name: "Hub 08 — Grand Gedeh Hub 1", county: "Grand Gedeh", location: "Zwedru / Grand Gedeh", initialStockL: 3800, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
+  { accountUsername: "hub09", code: "HUB-09", hubCode: "GKR-H1", name: "Hub 09 — Grand Kru Hub 1", county: "Grand Kru", location: "Barclayville / Grand Kru", initialStockL: 3200, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 230 },
+  { accountUsername: "hub10", code: "HUB-10", hubCode: "LOF-H1", name: "Hub 10 — Lofa Hub 1", county: "Lofa", location: "Voinjama / Lofa", initialStockL: 5400, tankerCapacityL: 10000, lowStockThresholdL: 1600, avgDailyBurnL: 290 },
+  { accountUsername: "hub11", code: "HUB-11", hubCode: "LOF-H2", name: "Hub 11 — Lofa Hub 2", county: "Lofa", location: "Foya / Lofa South", initialStockL: 4400, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
+  { accountUsername: "hub12", code: "HUB-12", hubCode: "MRG-H1", name: "Hub 12 — Margibi Hub 1", county: "Margibi", location: "Kakata / Margibi", initialStockL: 4900, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 260 },
+  { accountUsername: "hub13", code: "HUB-13", hubCode: "MRY-H1", name: "Hub 13 — Maryland Hub 1", county: "Maryland", location: "Harper / Maryland", initialStockL: 3700, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
+  { accountUsername: "hub14", code: "HUB-14", hubCode: "MON-H1", name: "Hub 14 — Montserrado Hub 1", county: "Montserrado", location: "Monrovia / Montserrado", initialStockL: 6000, tankerCapacityL: 12000, lowStockThresholdL: 1800, avgDailyBurnL: 310 },
+  { accountUsername: "hub15", code: "HUB-15", hubCode: "NIM-H1", name: "Hub 15 — Nimba Hub 1", county: "Nimba", location: "Sanniquellie / Nimba", initialStockL: 5300, tankerCapacityL: 10000, lowStockThresholdL: 1600, avgDailyBurnL: 280 },
+  { accountUsername: "hub16", code: "HUB-16", hubCode: "NIM-H2", name: "Hub 16 — Nimba Hub 2", county: "Nimba", location: "Tappita / Nimba South", initialStockL: 4200, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
+  { accountUsername: "hub17", code: "HUB-17", hubCode: "RGE-H1", name: "Hub 17 — River Gee Hub 1", county: "River Gee", location: "Fish Town / River Gee", initialStockL: 3400, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 230 },
+  { accountUsername: "hub18", code: "HUB-18", hubCode: "RVC-H1", name: "Hub 18 — Rivercess Hub 1", county: "Rivercess", location: "Cestos City / Rivercess", initialStockL: 3500, tankerCapacityL: 10000, lowStockThresholdL: 1400, avgDailyBurnL: 240 },
+  { accountUsername: "hub19", code: "HUB-19", hubCode: "SIN-H1", name: "Hub 19 — Sinoe Hub 1", county: "Sinoe", location: "Greenville / Sinoe", initialStockL: 4000, tankerCapacityL: 10000, lowStockThresholdL: 1500, avgDailyBurnL: 250 },
 ];
 
 const FLEET_ROSTER: FleetSeedRow[] = [
@@ -330,7 +330,7 @@ const FLEET_ROSTER: FleetSeedRow[] = [
   { assetId: "RVC-H1-ST", hubCode: "RVC-H1", county: "Rivercess", equipCode: "ST", equipment: "Service Truck", gsaCode: "047-MPW10--RC-1", operator: "Dore Lah" },
   { assetId: "RVC-H1-WT", hubCode: "RVC-H1", county: "Rivercess", equipCode: "WT", equipment: "Water Tanker", gsaCode: "029-MPW-YM-08-RC-2", operator: "Emmanuel Willie" },
 
-  // Sinoe (SIN-H1) â€” normalized SIN-H1-DT4 & SIN-H1-MG
+  // Sinoe (SIN-H1)
   { assetId: "SIN-H1-BD", hubCode: "SIN-H1", county: "Sinoe", equipCode: "BD", equipment: "Bulldozer", gsaCode: "GSA-077-MPW-YM-09-SN-1", operator: "Cyrus Quiah" },
   { assetId: "SIN-H1-BH", hubCode: "SIN-H1", county: "Sinoe", equipCode: "BH", equipment: "Backhoe", gsaCode: "GSA-150-MPW-YM-07-SN-1", operator: "Unassigned" },
   { assetId: "SIN-H1-CP", hubCode: "SIN-H1", county: "Sinoe", equipCode: "CP", equipment: "Compactor", gsaCode: "SR-12B6", operator: "Emma Tobey" },
@@ -348,7 +348,52 @@ const FLEET_ROSTER: FleetSeedRow[] = [
   { assetId: "SIN-H1-WT", hubCode: "SIN-H1", county: "Sinoe", equipCode: "WT", equipment: "Water Tanker", gsaCode: "GSA-027-MPW-YM-08-SN-2", operator: "Roland Saydee" },
 ];
 
+async function cleanupLegacyNullRows() {
+  const legacyEquipment = await prisma.equipment.findMany({
+    where: { assetId: null },
+    select: { id: true },
+  });
+
+  if (legacyEquipment.length > 0) {
+    const legacyEquipIds = legacyEquipment.map((e) => e.id);
+    await prisma.fuelLog.deleteMany({ where: { equipmentId: { in: legacyEquipIds } } });
+    await prisma.oilLubricantLog.deleteMany({ where: { equipmentId: { in: legacyEquipIds } } });
+    await prisma.equipment.deleteMany({ where: { id: { in: legacyEquipIds } } });
+  }
+
+  const legacyHubs = await prisma.hub.findMany({
+    where: { code: null },
+    select: { id: true },
+  });
+
+  if (legacyHubs.length > 0) {
+    const legacyHubIds = legacyHubs.map((h) => h.id);
+    const legacyReports = await prisma.dailyReport.findMany({
+      where: { hubId: { in: legacyHubIds } },
+      select: { id: true },
+    });
+    const legacyReportIds = legacyReports.map((r) => r.id);
+
+    if (legacyReportIds.length > 0) {
+      await prisma.fuelLog.deleteMany({ where: { dailyReportId: { in: legacyReportIds } } });
+      await prisma.oilLubricantLog.deleteMany({ where: { dailyReportId: { in: legacyReportIds } } });
+      await prisma.roadWorkLog.deleteMany({ where: { dailyReportId: { in: legacyReportIds } } });
+      await prisma.dailyReport.deleteMany({ where: { id: { in: legacyReportIds } } });
+    }
+
+    await prisma.fuelStockLog.deleteMany({ where: { hubId: { in: legacyHubIds } } });
+    await prisma.equipment.deleteMany({ where: { hubId: { in: legacyHubIds } } });
+    await prisma.user.updateMany({
+      where: { hubId: { in: legacyHubIds } },
+      data: { hubId: null },
+    });
+    await prisma.hub.deleteMany({ where: { id: { in: legacyHubIds } } });
+  }
+}
+
 async function main() {
+  await cleanupLegacyNullRows();
+
   const defaultHash = await bcrypt.hash("SPPCC@2026", 10);
 
   await prisma.user.upsert({
@@ -375,7 +420,7 @@ async function main() {
         location: h.location,
         fuelTankerCapacityL: h.tankerCapacityL,
         lowStockThresholdL: h.lowStockThresholdL,
-        avgDailyBurnL: h.avgDailyBurnL,
+        avgDailyFuelBurnL: h.avgDailyBurnL,
       },
       create: {
         code: h.code,
@@ -385,7 +430,7 @@ async function main() {
         fuelStockLiters: h.initialStockL,
         fuelTankerCapacityL: h.tankerCapacityL,
         lowStockThresholdL: h.lowStockThresholdL,
-        avgDailyBurnL: h.avgDailyBurnL,
+        avgDailyFuelBurnL: h.avgDailyBurnL,
       },
     });
 
@@ -432,7 +477,7 @@ async function main() {
       update: {
         equipCode: item.equipCode,
         name: item.equipment,
-        model: `${item.equipCode} â€” ${item.equipment}`,
+        model: `${item.equipCode} — ${item.equipment}`,
         gsaCode: item.gsaCode,
         assignedOperator: item.operator || "Unassigned",
         hubId,
@@ -441,7 +486,7 @@ async function main() {
         assetId: item.assetId,
         equipCode: item.equipCode,
         name: item.equipment,
-        model: `${item.equipCode} â€” ${item.equipment}`,
+        model: `${item.equipCode} — ${item.equipment}`,
         gsaCode: item.gsaCode,
         assignedOperator: item.operator || "Unassigned",
         status: "OPERATIONAL",
@@ -458,7 +503,7 @@ async function main() {
 main()
   .catch((err) => {
     console.error("Seed error:", err);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();
