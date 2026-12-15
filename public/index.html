@@ -770,9 +770,15 @@
       return Number.isFinite(n) && n > 0 ? n : 0;
     }
 
+    function setKpiText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
     function recalculateKpis() {
       const { hubs, reports, fuelLogs } = portalState;
 
+      // 1. Live form inputs currently on screen
       let formIssued = 0;
       let formConsumed = 0;
       document.querySelectorAll(".fuel-row").forEach((row) => {
@@ -785,6 +791,7 @@
         formWorkKm += toNonNegativeNum(row.querySelector(".work-km")?.value);
       });
 
+      // 2. Persisted totals from loaded hubs, reports, and fuel logs
       const baseIssued = hubs.reduce(
         (sum, h) => sum + toNonNegativeNum(h.fuelTankerCapacityL ?? h.fuelReceivedL),
         0
@@ -812,17 +819,22 @@
       const totalConsumed = baseConsumed + formConsumed;
       const totalWorkKm = baseWorkKm + formWorkKm;
 
-      document.getElementById("kpiIssued").textContent = `${totalIssued.toFixed(1)} ${UNIT}`;
-      document.getElementById("kpiConsumed").textContent = `${totalConsumed.toFixed(1)} ${UNIT}`;
-      document.getElementById("kpiRoadKm").textContent = `${totalWorkKm.toFixed(2)} km`;
+      setKpiText("kpiIssued", `${totalIssued.toFixed(1)} ${UNIT}`);
+      setKpiText("kpiConsumed", `${totalConsumed.toFixed(1)} ${UNIT}`);
+      setKpiText("kpiRoadKm", `${totalWorkKm.toFixed(2)} km`);
     }
 
-    document.getElementById("topupForm").addEventListener("submit", async (e) => {
+    document.getElementById("topupForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const hubId = topupHubSelect.value;
-      const litersAdded = Number(document.getElementById("topupLitersInput").value);
-      const tankerRef = document.getElementById("topupRefInput").value.trim();
-      const notes = document.getElementById("topupNotesInput").value.trim();
+      const litersAdded = toNonNegativeNum(document.getElementById("topupLitersInput")?.value);
+      const tankerRef = document.getElementById("topupRefInput")?.value.trim() || "";
+      const notes = document.getElementById("topupNotesInput")?.value.trim() || "";
+
+      if (litersAdded <= 0) {
+        alert("Please enter a tanker fuel amount greater than 0.");
+        return;
+      }
 
       try {
         await apiFetch("/api/fuel-stock/topup", {
@@ -838,30 +850,31 @@
       }
     });
 
-    document.getElementById("submitReportBtn").addEventListener("click", async () => {
+    document.getElementById("submitReportBtn")?.addEventListener("click", async () => {
       const feedback = document.getElementById("reportFeedback");
-      feedback.classList.add("hidden");
+      if (feedback) feedback.classList.add("hidden");
 
       const fuelLogs = Array.from(document.querySelectorAll(".fuel-row")).map((row) => ({
         equipmentId: row.getAttribute("data-equipment-id"),
-        fuelIssuedL: Number(row.querySelector(".issued-input").value || 0),
-        fuelConsumedL: Number(row.querySelector(".consumed-input").value || 0),
-        hoursWorked: Number(row.querySelector(".hours-input").value || 0),
-        physicalStatus: row.querySelector(".status-input").value,
-        operatorName: row.querySelector(".operator-input").value.trim(),
-        inspectionNotes: row.querySelector(".notes-input").value.trim(),
+        fuelIssuedL: toNonNegativeNum(row.querySelector(".issued-input")?.value),
+        fuelConsumedL: toNonNegativeNum(row.querySelector(".consumed-input")?.value),
+        hoursWorked: toNonNegativeNum(row.querySelector(".hours-input")?.value),
+        physicalStatus: row.querySelector(".status-input")?.value || "Operational",
+        operatorName: row.querySelector(".operator-input")?.value.trim() || "Unassigned",
+        inspectionNotes: row.querySelector(".notes-input")?.value.trim() || "",
       }));
 
       const roadWorkLogs = Array.from(document.querySelectorAll(".work-row"))
         .map((row) => {
-          const scope = row.querySelector(".work-scope").value;
-          const corridorName = row.querySelector(".work-corridor").value.trim();
-          const activityType = row.querySelector(".work-activity").value.trim() || scope;
-          const kmCompleted = Math.max(0, Number(row.querySelector(".work-km").value || 0));
-          const notes = row.querySelector(".work-notes").value.trim();
-          const formattedActivity = scope && !activityType.toLowerCase().startsWith(scope.toLowerCase())
-            ? `${scope} — ${activityType}`
-            : activityType;
+          const scope = row.querySelector(".work-scope")?.value || "Road";
+          const corridorName = row.querySelector(".work-corridor")?.value.trim() || "";
+          const activityType = row.querySelector(".work-activity")?.value.trim() || scope;
+          const kmCompleted = toNonNegativeNum(row.querySelector(".work-km")?.value);
+          const notes = row.querySelector(".work-notes")?.value.trim() || "";
+          const formattedActivity =
+            scope && !activityType.toLowerCase().startsWith(scope.toLowerCase())
+              ? `${scope} — ${activityType}`
+              : activityType;
           const combinedNotes = [scope ? `Scope: ${scope}` : "", notes].filter(Boolean).join(" | ") || null;
 
           return {
@@ -876,8 +889,8 @@
       const payload = {
         hubId: activeHubSelect.value,
         reportDate: reportDateInput.value,
-        tankerReceivedL: Number(document.getElementById("tankerReceivedInput").value || 0),
-        remarks: document.getElementById("reportRemarksInput").value.trim(),
+        tankerReceivedL: toNonNegativeNum(document.getElementById("tankerReceivedInput")?.value),
+        remarks: document.getElementById("reportRemarksInput")?.value.trim() || "",
         fuelLogs,
         roadWorkLogs,
       };
@@ -887,15 +900,20 @@
           method: "POST",
           body: JSON.stringify(payload),
         });
-        feedback.textContent = `Report saved (${roadWorkLogs.length} work log(s)). Updated Hub Stock: ${fmtNum(res.fuelStockSummary?.fuelStockLiters ?? 0)} ${UNIT} (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
-        feedback.className = "px-4 pb-3 text-sm font-semibold text-emerald-700";
-        feedback.classList.remove("hidden");
-        document.getElementById("tankerReceivedInput").value = "";
+        if (feedback) {
+          feedback.textContent = `Report saved (${roadWorkLogs.length} work log(s)). Updated Hub Stock: ${fmtNum(res.fuelStockSummary?.fuelStockLiters ?? 0)} ${UNIT} (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
+          feedback.className = "px-4 pb-3 text-sm font-semibold text-emerald-700";
+          feedback.classList.remove("hidden");
+        }
+        const tankerInput = document.getElementById("tankerReceivedInput");
+        if (tankerInput) tankerInput.value = "";
         await loadAllPortalData();
       } catch (err) {
-        feedback.textContent = err.message;
-        feedback.className = "px-4 pb-3 text-sm font-semibold text-red-600";
-        feedback.classList.remove("hidden");
+        if (feedback) {
+          feedback.textContent = err.message;
+          feedback.className = "px-4 pb-3 text-sm font-semibold text-red-600";
+          feedback.classList.remove("hidden");
+        }
       }
     });
 
