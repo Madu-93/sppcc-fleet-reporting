@@ -519,13 +519,16 @@
       const hubRoleText = currentUser.role === "ADMIN" ? "Central Command Admin" : `${currentUser.hub?.code || "Hub"} Coordinator`;
       userBadge.textContent = `${currentUser.fullName} (${hubRoleText})`;
 
-      const [hubsRes, stockRes] = await Promise.all([
+      const [hubsRes, stockRes, reportsRes] = await Promise.all([
         apiFetch("/api/hubs"),
         apiFetch("/api/fuel-stock"),
+        apiFetch("/api/reports").catch(() => ({ reports: [] })),
       ]);
 
       hubsData = hubsRes.hubs || [];
       fuelStockData = stockRes;
+      const reportsList = reportsRes.reports || [];
+      const allFuelLogs = reportsList.flatMap((r) => r.fuelLogs || []);
 
       const hubOptionsHtml = hubsData
         .map((h) => `<option value="${h.id}">${h.code} — ${h.county} (${h.name})</option>`)
@@ -554,7 +557,12 @@
       renderFuelStockSection();
       await loadEquipmentForHub(activeHubSelect.value);
       renderFuelTable();
-      recalculateKpis();
+
+      setPortalData({
+        hubs: hubsData,
+        reports: reportsList,
+        fuelLogs: allFuelLogs,
+      });
     }
 
     function renderAdminHubCards() {
@@ -669,12 +677,29 @@
         })
         .join("");
 
-      const selectedHubStock =
-        hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0];
-      if (selectedHubStock) {
-        document.getElementById("kpiStock").textContent = `${fmtNum(selectedHubStock.fuelStockLiters)} ${UNIT}`;
-        document.getElementById("kpiDaysLeft").textContent = `${selectedHubStock.estimatedDaysRemaining} d`;
-      }
+      const isAdminView = currentUser?.role === "ADMIN";
+      const totalStock = isAdminView
+        ? hubBalances.reduce((sum, h) => sum + toNonNegativeNum(h.fuelStockLiters), 0)
+        : toNonNegativeNum(
+            (hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0])?.fuelStockLiters
+          );
+
+      const totalBurn = isAdminView
+        ? hubBalances.reduce(
+            (sum, h) => sum + toNonNegativeNum(h.avgDailyFuelBurnL ?? h.avgDailyBurnL),
+            0
+          )
+        : toNonNegativeNum(
+            (hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0])
+              ?.avgDailyFuelBurnL ??
+              (hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0])
+                ?.avgDailyBurnL
+          );
+
+      const estDaysLeft = totalBurn > 0 ? totalStock / totalBurn : 0;
+
+      setKpiText("kpiStock", `${fmtNum(totalStock)} ${UNIT}`);
+      setKpiText("kpiDaysLeft", `${estDaysLeft.toFixed(1)} d`);
     }
 
     function renderFuelTable() {
@@ -737,16 +762,16 @@
         const hoursEl = row.querySelector(".hours-input");
 
         const updateRow = () => {
-          const issued = Math.max(0, Number(issuedEl.value || 0));
-          const consumed = Math.max(0, Number(consumedEl.value || 0));
+          const issued = toNonNegativeNum(issuedEl?.value);
+          const consumed = toNonNegativeNum(consumedEl?.value);
           const rem = Math.max(0, issued - consumed);
-          remEl.textContent = `${rem.toFixed(1)} ${UNIT}`;
+          if (remEl) remEl.textContent = `${rem.toFixed(1)} ${UNIT}`;
           recalculateKpis();
         };
 
-        issuedEl.addEventListener("input", updateRow);
-        consumedEl.addEventListener("input", updateRow);
-        hoursEl.addEventListener("input", recalculateKpis);
+        issuedEl?.addEventListener("input", updateRow);
+        consumedEl?.addEventListener("input", updateRow);
+        hoursEl?.addEventListener("input", recalculateKpis);
       });
     }
 
@@ -778,7 +803,6 @@
     function recalculateKpis() {
       const { hubs, reports, fuelLogs } = portalState;
 
-      // 1. Live form inputs currently on screen
       let formIssued = 0;
       let formConsumed = 0;
       document.querySelectorAll(".fuel-row").forEach((row) => {
@@ -791,7 +815,6 @@
         formWorkKm += toNonNegativeNum(row.querySelector(".work-km")?.value);
       });
 
-      // 2. Persisted totals from loaded hubs, reports, and fuel logs
       const baseIssued = hubs.reduce(
         (sum, h) => sum + toNonNegativeNum(h.fuelTankerCapacityL ?? h.fuelReceivedL),
         0
