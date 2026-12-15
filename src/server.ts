@@ -323,6 +323,39 @@ app.post("/api/fuel-stock/topup", authenticateToken, async (req: Request, res: R
   }
 });
 
+app.get("/api/reports", authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const auth = req.auth!;
+    const requestedHubId = typeof req.query.hubId === "string" ? req.query.hubId : undefined;
+    const where: Prisma.DailyReportWhereInput = {};
+
+    if (auth.role !== "ADMIN") {
+      if (!auth.hubId) {
+        return res.status(403).json({ error: "No hub assigned to user" });
+      }
+      where.hubId = auth.hubId;
+    } else if (requestedHubId) {
+      where.hubId = requestedHubId;
+    }
+
+    const reports = await prisma.dailyReport.findMany({
+      where,
+      orderBy: [{ reportDate: "desc" }, { createdAt: "desc" }],
+      include: {
+        hub: true,
+        fuelLogs: true,
+        oilLogs: true,
+        roadWorkLogs: true,
+      },
+    });
+
+    return res.json({ reports });
+  } catch (error) {
+    console.error("GET /api/reports error:", error);
+    return res.status(500).json({ error: "Failed to load daily reports" });
+  }
+});
+
 app.post("/api/reports", authenticateToken, async (req: Request, res: Response) => {
   try {
     const auth = req.auth!;
