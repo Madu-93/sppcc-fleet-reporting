@@ -816,7 +816,8 @@
       });
 
       const baseIssued = hubs.reduce(
-        (sum, h) => sum + toNonNegativeNum(h.fuelTankerCapacityL ?? h.fuelReceivedL),
+        (sum, h) =>
+          sum + toNonNegativeNum(h.fuelTankerCapacityL ?? h.tankerCapacityL ?? h.fuelReceivedL),
         0
       );
 
