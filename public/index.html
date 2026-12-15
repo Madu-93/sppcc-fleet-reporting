@@ -83,22 +83,22 @@
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-slate-500">Fuel Issued (Auto-Sum)</div>
-          <div id="kpiIssued" class="text-2xl font-bold text-amber-600 mt-1">0.0 L</div>
+          <div id="kpiIssued" class="text-2xl font-bold text-amber-600 mt-1">0.0 gal</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-slate-500">Fuel Consumed (Auto-Sum)</div>
-          <div id="kpiConsumed" class="text-2xl font-bold text-red-600 mt-1">0.0 L</div>
+          <div id="kpiConsumed" class="text-2xl font-bold text-red-600 mt-1">0.0 gal</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-slate-500">Hub Fuel Stock Remaining</div>
-          <div id="kpiStock" class="text-2xl font-bold text-emerald-600 mt-1">0.0 L</div>
+          <div id="kpiStock" class="text-2xl font-bold text-emerald-600 mt-1">0.0 gal</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-slate-500">Est. Days Until Stockout</div>
           <div id="kpiDaysLeft" class="text-2xl font-bold text-blue-600 mt-1">0.0 d</div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Road Work Done</div>
+          <div class="text-xs font-semibold uppercase text-slate-500">Road & Community Work</div>
           <div id="kpiRoadKm" class="text-2xl font-bold text-purple-600 mt-1">0.00 km</div>
         </div>
       </section>
@@ -111,7 +111,7 @@
               County & Hub Fuel Stock Balances (Tanker & Depletion Watch)
             </h2>
             <p class="text-xs text-slate-300">
-              Tracks remaining diesel after fueling equipment from tankers and estimates days remaining before low stock.
+              Tracks remaining diesel (gal) after fueling equipment from tankers and estimates days remaining before low stock.
             </p>
           </div>
           <span id="lowStockAlertBadge" class="text-xs font-semibold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">
@@ -130,13 +130,13 @@
               ></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanker Fuel Added (L)</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanker Fuel Added (gal)</label>
               <input
                 id="topupLitersInput"
                 type="number"
                 step="0.1"
                 min="0.1"
-                placeholder="e.g. 2500"
+                placeholder="e.g. 650"
                 class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
               />
             </div>
@@ -183,8 +183,8 @@
                 <tr>
                   <th class="px-3 py-2 text-left">Hub</th>
                   <th class="px-3 py-2 text-left">County</th>
-                  <th class="px-3 py-2 text-right">Stock Balance (L)</th>
-                  <th class="px-3 py-2 text-right">Avg Burn / Day (L)</th>
+                  <th class="px-3 py-2 text-right">Stock Balance (gal)</th>
+                  <th class="px-3 py-2 text-right">Avg Burn / Day (gal)</th>
                   <th class="px-3 py-2 text-right">Est. Days Left</th>
                   <th class="px-3 py-2 text-left">Stock Status</th>
                 </tr>
@@ -212,10 +212,10 @@
         <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="reportSectionTitle" class="text-sm font-bold uppercase tracking-wide">
-              1. Equipment Fuel Usage (AGO Diesel), Physical Status & Operator Log
+              1. Equipment Fuel Usage (AGO Diesel, gal), Physical Status & Operator Log
             </h2>
             <p class="text-xs text-slate-300">
-              Pre-populated from Fleet2.pdf with Asset ID, GSA Code, and Assigned Operator.
+              Pre-populated with Asset ID, GSA Code, and Assigned Operator. Enter fuel figures in gallons (gal).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-slate-900">
@@ -230,8 +230,8 @@
               type="number"
               step="0.1"
               min="0"
-              placeholder="Tanker Received (L)"
-              class="w-36 rounded-lg bg-white px-2.5 py-1.5 text-xs"
+              placeholder="Tanker Received (gal)"
+              class="w-40 rounded-lg bg-white px-2.5 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -242,9 +242,9 @@
               <tr>
                 <th class="px-3 py-2 text-left">Asset ID / Machine</th>
                 <th class="px-3 py-2 text-left">GSA Code</th>
-                <th class="px-3 py-2 text-right">Fuel Issued (L)</th>
-                <th class="px-3 py-2 text-right">Consumed (L)</th>
-                <th class="px-3 py-2 text-right">Remaining (L)</th>
+                <th class="px-3 py-2 text-right">Fuel Issued (gal)</th>
+                <th class="px-3 py-2 text-right">Consumed (gal)</th>
+                <th class="px-3 py-2 text-right">Remaining (gal)</th>
                 <th class="px-3 py-2 text-right">Hours</th>
                 <th class="px-3 py-2 text-left">Physical Status</th>
                 <th class="px-3 py-2 text-left">Operator Name</th>
@@ -255,11 +255,48 @@
           </table>
         </div>
 
+        <!-- 2. Work Done Log (Road, Community, Drainage & Site Work) -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                2. Work Done Log (Road, Community, Drainage & Site Work)
+              </h3>
+              <p class="text-xs text-slate-500">
+                Record road corridors, community access/rehabilitation work, culvert/drainage tasks, or site grading completed today.
+              </p>
+            </div>
+            <button
+              id="addWorkRowBtn"
+              type="button"
+              class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3 py-1.5 text-xs transition"
+            >
+              + Add Work Entry
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
+            <table class="min-w-full text-xs divide-y divide-slate-200">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-3 py-2 text-left">Work Scope</th>
+                  <th class="px-3 py-2 text-left">Corridor / Community / Site Name</th>
+                  <th class="px-3 py-2 text-left">Activity Type</th>
+                  <th class="px-3 py-2 text-right">Distance / Output (km)</th>
+                  <th class="px-3 py-2 text-left">Community / Scope Details & Notes</th>
+                  <th class="px-3 py-2 text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="workTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <input
             id="reportRemarksInput"
             type="text"
-            placeholder="Daily hub remarks (e.g., fueled 4 machines from tanker, low stock alert...)"
+            placeholder="Daily hub remarks (e.g., fueled 4 machines from tanker, completed community access road...)"
             class="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           <button
@@ -278,6 +315,7 @@
   <script>
     const TOKEN_KEY = "sppcc_jwt_token";
     const USER_KEY = "sppcc_user_info";
+    const UNIT = "gal";
 
     let currentUser = null;
     let hubsData = [];
@@ -293,11 +331,17 @@
     const activeHubSelect = document.getElementById("activeHubSelect");
     const topupHubSelect = document.getElementById("topupHubSelect");
     const reportDateInput = document.getElementById("reportDateInput");
+    const workTableBody = document.getElementById("workTableBody");
 
     reportDateInput.value = new Date().toISOString().slice(0, 10);
 
     function getToken() {
       return localStorage.getItem(TOKEN_KEY);
+    }
+
+    function fmtNum(val, decimals = 1) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : (0).toFixed(decimals);
     }
 
     async function apiFetch(url, options = {}) {
@@ -368,9 +412,100 @@
     });
 
     activeHubSelect.addEventListener("change", async () => {
+      renderFuelStockSection();
       await loadEquipmentForHub(activeHubSelect.value);
       renderFuelTable();
       recalculateKpis();
+    });
+
+    function addWorkRow(defaults = {}) {
+      const tr = document.createElement("tr");
+      tr.className = "work-row";
+      const scope = defaults.scope || "Road";
+      const corridorName = defaults.corridorName || "";
+      const activityType = defaults.activityType || "Grading & Shaping";
+      const kmCompleted = defaults.kmCompleted ?? 0;
+      const notes = defaults.notes || "";
+
+      tr.innerHTML = `
+        <td class="px-3 py-2">
+          <select class="work-scope rounded border border-slate-300 bg-white px-2 py-1.5">
+            <option value="Road" ${scope === "Road" ? "selected" : ""}>Road</option>
+            <option value="Community" ${scope === "Community" ? "selected" : ""}>Community</option>
+            <option value="Drainage" ${scope === "Drainage" ? "selected" : ""}>Drainage / Culvert</option>
+            <option value="Site Clearing" ${scope === "Site Clearing" ? "selected" : ""}>Site Clearing / Grading</option>
+            <option value="Other" ${scope === "Other" ? "selected" : ""}>Other</option>
+          </select>
+        </td>
+        <td class="px-3 py-2">
+          <input
+            type="text"
+            value="${corridorName}"
+            placeholder="e.g. Gbarnga–Ganta or Town Access Rd"
+            class="work-corridor w-52 rounded border border-slate-300 px-2 py-1.5"
+          />
+        </td>
+        <td class="px-3 py-2">
+          <input
+            type="text"
+            value="${activityType}"
+            placeholder="e.g. Laterite Hauling, Community Road"
+            class="work-activity w-44 rounded border border-slate-300 px-2 py-1.5"
+          />
+        </td>
+        <td class="px-3 py-2 text-right">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value="${kmCompleted}"
+            class="work-km w-24 rounded border border-slate-300 px-2 py-1.5 text-right"
+          />
+        </td>
+        <td class="px-3 py-2">
+          <input
+            type="text"
+            value="${notes}"
+            placeholder="Community name, beneficiaries, or task details"
+            class="work-notes w-56 rounded border border-slate-300 px-2 py-1.5"
+          />
+        </td>
+        <td class="px-3 py-2 text-center">
+          <button
+            type="button"
+            class="remove-work-btn text-red-600 hover:text-red-800 font-semibold px-2 py-1"
+            title="Remove row"
+          >
+            ✕
+          </button>
+        </td>
+      `;
+
+      tr.querySelector(".work-km").addEventListener("input", recalculateKpis);
+      tr.querySelector(".remove-work-btn").addEventListener("click", () => {
+        if (workTableBody.querySelectorAll(".work-row").length > 1) {
+          tr.remove();
+        } else {
+          tr.querySelector(".work-corridor").value = "";
+          tr.querySelector(".work-km").value = "0";
+          tr.querySelector(".work-notes").value = "";
+        }
+        recalculateKpis();
+      });
+
+      workTableBody.appendChild(tr);
+      recalculateKpis();
+    }
+
+    function ensureInitialWorkRows() {
+      if (!workTableBody.querySelector(".work-row")) {
+        addWorkRow({ scope: "Road", activityType: "Grading & Shaping", kmCompleted: 0 });
+        addWorkRow({ scope: "Community", activityType: "Community Access / Rehabilitation", kmCompleted: 0 });
+      }
+    }
+
+    document.getElementById("addWorkRowBtn").addEventListener("click", () => {
+      addWorkRow({ scope: "Community", activityType: "Community Work", kmCompleted: 0 });
     });
 
     async function loadEquipmentForHub(hubId) {
@@ -415,6 +550,7 @@
         adminHubsSection.classList.add("hidden");
       }
 
+      ensureInitialWorkRows();
       renderFuelStockSection();
       await loadEquipmentForHub(activeHubSelect.value);
       renderFuelTable();
@@ -429,7 +565,7 @@
 
       document.getElementById("adminSummaryChips").innerHTML = `
         <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Submitted: ${submittedCount} / ${hubsData.length} Hubs</span>
-        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">National Fuel Stock: ${Number(fuelStockData.totalNationalFuelLiters || 0).toLocaleString()} L</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">National Fuel Stock: ${fmtNum(fuelStockData.totalNationalFuelLiters)} ${UNIT}</span>
       `;
 
       document.getElementById("hubsGrid").innerHTML = hubsData
@@ -455,7 +591,7 @@
               <div class="text-sm font-semibold text-slate-800 mt-1">${h.name}</div>
               <div class="text-xs text-slate-500 mt-0.5">County: ${h.county} • Fleet: ${h.equipment?.length || 0} units</div>
               <div class="mt-2 flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-700">Stock: ${Number(h.fuelStockLiters || 0).toLocaleString()} L</span>
+                <span class="font-semibold text-slate-700">Stock: ${fmtNum(h.fuelStockLiters)} ${UNIT}</span>
                 ${lowBadge}
               </div>
             </button>
@@ -468,6 +604,7 @@
           const hubId = btn.getAttribute("data-hub-id");
           activeHubSelect.value = hubId;
           topupHubSelect.value = hubId;
+          renderFuelStockSection();
           await loadEquipmentForHub(hubId);
           renderFuelTable();
           recalculateKpis();
@@ -491,6 +628,7 @@
 
       document.getElementById("countyStockGrid").innerHTML = countyBalances
         .map((c) => {
+          const burnRate = Number(c.totalAvgDailyFuelBurnL ?? c.totalavgDailyFuelBurnL ?? 0);
           const critical = c.estimatedDaysRemaining <= 4 || c.lowStockHubs > 0;
           return `
             <div class="rounded-lg border ${critical ? "border-red-200 bg-red-50/60" : "border-slate-200 bg-slate-50"} p-3">
@@ -501,10 +639,10 @@
                 </span>
               </div>
               <div class="text-sm font-bold text-slate-800 mt-1">
-                ${Number(c.totalFuelStockLiters).toLocaleString()} L
+                ${fmtNum(c.totalFuelStockLiters)} ${UNIT}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">
-                ${c.hubCount} Hub(s) • Burn ~${c.totalAvgDailyBurnL} L/day
+                ${c.hubCount} Hub(s) • Burn ~${fmtNum(burnRate)} ${UNIT}/day
               </div>
             </div>
           `;
@@ -513,15 +651,17 @@
 
       document.getElementById("hubStockTableBody").innerHTML = hubBalances
         .map((h) => {
+          const burnRate = Number(h.avgDailyFuelBurnL ?? h.avgDailyBurnL ?? 0);
+          const threshold = Number(h.lowStockThresholdL ?? 0);
           const statusPill = h.isLowStock
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">Low Stock (&le; ${h.lowStockThresholdL}L)</span>`
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">Low Stock (&le; ${fmtNum(threshold)} ${UNIT})</span>`
             : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Healthy</span>`;
           return `
             <tr>
-              <td class="px-3 py-2 font-semibold text-slate-900">${h.hubCode} — ${h.hubName}</td>
+              <td class="px-3 py-2 font-semibold text-slate-900">${h.hubCode || ""} — ${h.hubName}</td>
               <td class="px-3 py-2 text-slate-700">${h.county}</td>
-              <td class="px-3 py-2 text-right font-bold text-slate-900">${Number(h.fuelStockLiters).toLocaleString()} L</td>
-              <td class="px-3 py-2 text-right text-slate-600">${Number(h.avgDailyBurnL).toLocaleString()} L</td>
+              <td class="px-3 py-2 text-right font-bold text-slate-900">${fmtNum(h.fuelStockLiters)} ${UNIT}</td>
+              <td class="px-3 py-2 text-right text-slate-600">${fmtNum(burnRate)} ${UNIT}</td>
               <td class="px-3 py-2 text-right font-semibold ${h.estimatedDaysRemaining <= 4 ? "text-red-600" : "text-blue-700"}">${h.estimatedDaysRemaining} days</td>
               <td class="px-3 py-2">${statusPill}</td>
             </tr>
@@ -532,7 +672,7 @@
       const selectedHubStock =
         hubBalances.find((h) => h.hubId === activeHubSelect.value) || hubBalances[0];
       if (selectedHubStock) {
-        document.getElementById("kpiStock").textContent = `${Number(selectedHubStock.fuelStockLiters).toLocaleString()} L`;
+        document.getElementById("kpiStock").textContent = `${fmtNum(selectedHubStock.fuelStockLiters)} ${UNIT}`;
         document.getElementById("kpiDaysLeft").textContent = `${selectedHubStock.estimatedDaysRemaining} d`;
       }
     }
@@ -549,8 +689,8 @@
           return `
             <tr class="fuel-row" data-equipment-id="${eq.id}">
               <td class="px-3 py-2">
-                <div class="font-bold text-slate-900">${eq.assetId}</div>
-                <div class="text-[11px] text-slate-500">${eq.name}</div>
+                <div class="font-bold text-slate-900">${eq.assetId || "—"}</div>
+                <div class="text-[11px] text-slate-500">${eq.name || eq.model || "Equipment"}</div>
               </td>
               <td class="px-3 py-2 text-slate-600 font-mono text-[11px]">${eq.gsaCode || "—"}</td>
               <td class="px-3 py-2 text-right">
@@ -559,7 +699,7 @@
               <td class="px-3 py-2 text-right">
                 <input type="number" step="0.1" min="0" value="0" class="consumed-input w-24 rounded border border-slate-300 px-2 py-1 text-right" />
               </td>
-              <td class="px-3 py-2 text-right font-semibold text-emerald-700 remaining-cell">0.0 L</td>
+              <td class="px-3 py-2 text-right font-semibold text-emerald-700 remaining-cell">0.0 ${UNIT}</td>
               <td class="px-3 py-2 text-right">
                 <input type="number" step="0.1" min="0" value="0" class="hours-input w-20 rounded border border-slate-300 px-2 py-1 text-right" />
               </td>
@@ -600,7 +740,7 @@
           const issued = Math.max(0, Number(issuedEl.value || 0));
           const consumed = Math.max(0, Number(consumedEl.value || 0));
           const rem = Math.max(0, issued - consumed);
-          remEl.textContent = `${rem.toFixed(1)} L`;
+          remEl.textContent = `${rem.toFixed(1)} ${UNIT}`;
           recalculateKpis();
         };
 
@@ -617,8 +757,15 @@
         totalIssued += Math.max(0, Number(row.querySelector(".issued-input")?.value || 0));
         totalConsumed += Math.max(0, Number(row.querySelector(".consumed-input")?.value || 0));
       });
-      document.getElementById("kpiIssued").textContent = `${totalIssued.toFixed(1)} L`;
-      document.getElementById("kpiConsumed").textContent = `${totalConsumed.toFixed(1)} L`;
+
+      let totalWorkKm = 0;
+      document.querySelectorAll(".work-row").forEach((row) => {
+        totalWorkKm += Math.max(0, Number(row.querySelector(".work-km")?.value || 0));
+      });
+
+      document.getElementById("kpiIssued").textContent = `${totalIssued.toFixed(1)} ${UNIT}`;
+      document.getElementById("kpiConsumed").textContent = `${totalConsumed.toFixed(1)} ${UNIT}`;
+      document.getElementById("kpiRoadKm").textContent = `${totalWorkKm.toFixed(2)} km`;
     }
 
     document.getElementById("topupForm").addEventListener("submit", async (e) => {
@@ -656,12 +803,34 @@
         inspectionNotes: row.querySelector(".notes-input").value.trim(),
       }));
 
+      const roadWorkLogs = Array.from(document.querySelectorAll(".work-row"))
+        .map((row) => {
+          const scope = row.querySelector(".work-scope").value;
+          const corridorName = row.querySelector(".work-corridor").value.trim();
+          const activityType = row.querySelector(".work-activity").value.trim() || scope;
+          const kmCompleted = Math.max(0, Number(row.querySelector(".work-km").value || 0));
+          const notes = row.querySelector(".work-notes").value.trim();
+          const formattedActivity = scope && !activityType.toLowerCase().startsWith(scope.toLowerCase())
+            ? `${scope} — ${activityType}`
+            : activityType;
+          const combinedNotes = [scope ? `Scope: ${scope}` : "", notes].filter(Boolean).join(" | ") || null;
+
+          return {
+            corridorName,
+            activityType: formattedActivity,
+            kmCompleted,
+            notes: combinedNotes,
+          };
+        })
+        .filter((item) => item.corridorName.length > 0 || item.kmCompleted > 0 || Boolean(item.notes));
+
       const payload = {
         hubId: activeHubSelect.value,
         reportDate: reportDateInput.value,
         tankerReceivedL: Number(document.getElementById("tankerReceivedInput").value || 0),
         remarks: document.getElementById("reportRemarksInput").value.trim(),
         fuelLogs,
+        roadWorkLogs,
       };
 
       try {
@@ -669,7 +838,7 @@
           method: "POST",
           body: JSON.stringify(payload),
         });
-        feedback.textContent = `Report saved. Updated Hub Stock: ${res.fuelStockSummary?.fuelStockLiters ?? 0} L (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
+        feedback.textContent = `Report saved (${roadWorkLogs.length} work log(s)). Updated Hub Stock: ${fmtNum(res.fuelStockSummary?.fuelStockLiters ?? 0)} ${UNIT} (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
         feedback.className = "px-4 pb-3 text-sm font-semibold text-emerald-700";
         feedback.classList.remove("hidden");
         document.getElementById("tankerReceivedInput").value = "";
