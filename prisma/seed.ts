@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+const REPORT_DATE = "2026-12-14";
+
 interface HubSeedDef {
   accountUsername: string;
   code: string;
@@ -11,9 +13,13 @@ interface HubSeedDef {
   county: string;
   location: string;
   initialStockL: number;
+  fuelUsedToDateL: number;
   tankerCapacityL: number;
   lowStockThresholdL: number;
   avgDailyBurnL: number;
+  hasDailyBurn: boolean;
+  reportStatus: "SUBMITTED" | "NO_REPORT";
+  remarks: string;
 }
 
 interface FleetSeedRow {
@@ -26,26 +32,386 @@ interface FleetSeedRow {
   operator: string;
 }
 
+interface RoadWorkSeedRow {
+  hubCode: string;
+  corridorName: string;
+  activityType: string;
+  kmCompleted: number;
+  notes: string;
+}
+
 const HUBS: HubSeedDef[] = [
-  { accountUsername: "hub01", code: "HUB-01", hubCode: "BOM-H1", name: "Hub 01 — Bomi Hub 1", county: "Bomi", location: "Tubmanburg / Bomi", initialStockL: 1270, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 70 },
-  { accountUsername: "hub02", code: "HUB-02", hubCode: "BON-H1", name: "Hub 02 — Bong Hub 1", county: "Bong", location: "Gbarnga / Bong", initialStockL: 1375, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 75 },
-  { accountUsername: "hub03", code: "HUB-03", hubCode: "BON-H2", name: "Hub 03 — Bong Hub 2", county: "Bong", location: "Bong South Corridor", initialStockL: 1085, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
-  { accountUsername: "hub04", code: "HUB-04", hubCode: "GBP-H1", name: "Hub 04 — Gbarpolu Hub 1", county: "Gbarpolu", location: "Bopolu / Gbarpolu", initialStockL: 950, tankerCapacityL: 2640, lowStockThresholdL: 370, avgDailyBurnL: 65 },
-  { accountUsername: "hub05", code: "HUB-05", hubCode: "GBA-H1", name: "Hub 05 — Grand Bassa Hub 1", county: "Grand Bassa", location: "Buchanan / Grand Bassa", initialStockL: 1320, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 70 },
-  { accountUsername: "hub06", code: "HUB-06", hubCode: "GBA-H2", name: "Hub 06 — Grand Bassa Hub 2", county: "Grand Bassa", location: "Grand Bassa Corridor 2", initialStockL: 1030, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
-  { accountUsername: "hub07", code: "HUB-07", hubCode: "GCM-H1", name: "Hub 07 — Grand Cape Mount Hub 1", county: "Grand Cape Mount", location: "Robertsport / Grand Cape Mount", initialStockL: 1135, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
-  { accountUsername: "hub08", code: "HUB-08", hubCode: "GGD-H1", name: "Hub 08 — Grand Gedeh Hub 1", county: "Grand Gedeh", location: "Zwedru / Grand Gedeh", initialStockL: 1005, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
-  { accountUsername: "hub09", code: "HUB-09", hubCode: "GKR-H1", name: "Hub 09 — Grand Kru Hub 1", county: "Grand Kru", location: "Barclayville / Grand Kru", initialStockL: 845, tankerCapacityL: 2640, lowStockThresholdL: 370, avgDailyBurnL: 60 },
-  { accountUsername: "hub10", code: "HUB-10", hubCode: "LOF-H1", name: "Hub 10 — Lofa Hub 1", county: "Lofa", location: "Voinjama / Lofa", initialStockL: 1425, tankerCapacityL: 2640, lowStockThresholdL: 420, avgDailyBurnL: 75 },
-  { accountUsername: "hub11", code: "HUB-11", hubCode: "LOF-H2", name: "Hub 11 — Lofa Hub 2", county: "Lofa", location: "Foya / Lofa South", initialStockL: 1160, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 70 },
-  { accountUsername: "hub12", code: "HUB-12", hubCode: "MRG-H1", name: "Hub 12 — Margibi Hub 1", county: "Margibi", location: "Kakata / Margibi", initialStockL: 1295, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 70 },
-  { accountUsername: "hub13", code: "HUB-13", hubCode: "MRY-H1", name: "Hub 13 — Maryland Hub 1", county: "Maryland", location: "Harper / Maryland", initialStockL: 975, tankerCapacityL: 2640, lowStockThresholdL: 370, avgDailyBurnL: 65 },
-  { accountUsername: "hub14", code: "HUB-14", hubCode: "MON-H1", name: "Hub 14 — Montserrado Hub 1", county: "Montserrado", location: "Monrovia / Montserrado", initialStockL: 1585, tankerCapacityL: 3170, lowStockThresholdL: 475, avgDailyBurnL: 80 },
-  { accountUsername: "hub15", code: "HUB-15", hubCode: "NIM-H1", name: "Hub 15 — Nimba Hub 1", county: "Nimba", location: "Sanniquellie / Nimba", initialStockL: 1400, tankerCapacityL: 2640, lowStockThresholdL: 420, avgDailyBurnL: 75 },
-  { accountUsername: "hub16", code: "HUB-16", hubCode: "NIM-H2", name: "Hub 16 — Nimba Hub 2", county: "Nimba", location: "Tappita / Nimba South", initialStockL: 1110, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
-  { accountUsername: "hub17", code: "HUB-17", hubCode: "RGE-H1", name: "Hub 17 — River Gee Hub 1", county: "River Gee", location: "Fish Town / River Gee", initialStockL: 900, tankerCapacityL: 2640, lowStockThresholdL: 370, avgDailyBurnL: 60 },
-  { accountUsername: "hub18", code: "HUB-18", hubCode: "RVC-H1", name: "Hub 18 — Rivercess Hub 1", county: "Rivercess", location: "Cestos City / Rivercess", initialStockL: 925, tankerCapacityL: 2640, lowStockThresholdL: 370, avgDailyBurnL: 65 },
-  { accountUsername: "hub19", code: "HUB-19", hubCode: "SIN-H1", name: "Hub 19 — Sinoe Hub 1", county: "Sinoe", location: "Greenville / Sinoe", initialStockL: 1055, tankerCapacityL: 2640, lowStockThresholdL: 400, avgDailyBurnL: 65 },
+  {
+    accountUsername: "hub01",
+    code: "HUB-01",
+    hubCode: "BOM-H1",
+    name: "Hub 01 — Bomi Hub 1",
+    county: "Bomi",
+    location: "Tubmanburg / Bomi",
+    initialStockL: 1234,
+    fuelUsedToDateL: 1766,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 390,
+    avgDailyBurnL: 195,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Tank sheet reading 8 Dec; works daily, no km sent on platform.",
+  },
+  {
+    accountUsername: "hub02",
+    code: "HUB-02",
+    hubCode: "BON-H1",
+    name: "Hub 02 — Bong Hub 1",
+    county: "Bong",
+    location: "Bong Hub 1 Corridor",
+    initialStockL: 1884,
+    fuelUsedToDateL: 1116,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 320,
+    avgDailyBurnL: 160,
+    hasDailyBurn: false,
+    reportStatus: "SUBMITTED",
+    remarks: "1,116 gal from earlier daily reports; Hub 1 sends little and is not on platform.",
+  },
+  {
+    accountUsername: "hub03",
+    code: "HUB-03",
+    hubCode: "BON-H2",
+    name: "Hub 03 — Bong Hub 2",
+    county: "Bong",
+    location: "Gbarnga / Bong Hub 2",
+    initialStockL: 0,
+    fuelUsedToDateL: 3000,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 320,
+    avgDailyBurnL: 160,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Hub 2 fuel log 11 Dec: tank empty (0 gal); paper reports used; collectors re-measured km.",
+  },
+  {
+    accountUsername: "hub04",
+    code: "HUB-04",
+    hubCode: "GBP-H1",
+    name: "Hub 04 — Gbarpolu Hub 1",
+    county: "Gbarpolu",
+    location: "Bopolu / Gbarpolu",
+    initialStockL: 1064,
+    fuelUsedToDateL: 1936,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 380,
+    avgDailyBurnL: 190,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Tank sheet 4 Dec; stopped after 4 Dec; machines rose from 4 (26 Nov, no oil) to 13 (4 Dec).",
+  },
+  {
+    accountUsername: "hub05",
+    code: "HUB-05",
+    hubCode: "GBA-H1",
+    name: "Hub 05 — Grand Bassa Hub 1",
+    county: "Grand Bassa",
+    location: "Buchanan / Grand Bassa",
+    initialStockL: 1727,
+    fuelUsedToDateL: 1273,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 260,
+    avgDailyBurnL: 130,
+    hasDailyBurn: false,
+    reportStatus: "SUBMITTED",
+    remarks: "Daily reports only; platform showed 30 gal on 26 Nov; tank leak and oil/grease shortage noted.",
+  },
+  {
+    accountUsername: "hub06",
+    code: "HUB-06",
+    hubCode: "GBA-H2",
+    name: "Hub 06 — Grand Bassa Hub 2",
+    county: "Grand Bassa",
+    location: "Grand Bassa Hub 2",
+    initialStockL: 3000,
+    fuelUsedToDateL: 0,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 260,
+    avgDailyBurnL: 130,
+    hasDailyBurn: false,
+    reportStatus: "NO_REPORT",
+    remarks: "No report received as of 14 Dec; 3,000 gal received is assumed.",
+  },
+  {
+    accountUsername: "hub07",
+    code: "HUB-07",
+    hubCode: "GCM-H1",
+    name: "Hub 07 — Grand Cape Mount Hub 1",
+    county: "Grand Cape Mount",
+    location: "Robertsport / Grand Cape Mount",
+    initialStockL: 802,
+    fuelUsedToDateL: 2198,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 236,
+    avgDailyBurnL: 118,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Platform calculated 8 Dec; machines logged to 11 Dec, no km since 5 Dec; <1 day fuel left.",
+  },
+  {
+    accountUsername: "hub08",
+    code: "HUB-08",
+    hubCode: "GGD-H1",
+    name: "Hub 08 — Grand Gedeh Hub 1",
+    county: "Grand Gedeh",
+    location: "Zwedru / Grand Gedeh",
+    initialStockL: 3000,
+    fuelUsedToDateL: 0,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 260,
+    avgDailyBurnL: 130,
+    hasDailyBurn: false,
+    reportStatus: "NO_REPORT",
+    remarks: "No report sent as of 14 Dec; 3,000 gal received is assumed.",
+  },
+  {
+    accountUsername: "hub09",
+    code: "HUB-09",
+    hubCode: "GKR-H1",
+    name: "Hub 09 — Grand Kru Hub 1",
+    county: "Grand Kru",
+    location: "Barclayville / Grand Kru",
+    initialStockL: 1035,
+    fuelUsedToDateL: 1965,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 246,
+    avgDailyBurnL: 123,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Itemised daily fuel log to 11 Dec; coordinator report 13 Dec (16 working days); 29.53 km counted.",
+  },
+  {
+    accountUsername: "hub10",
+    code: "HUB-10",
+    hubCode: "LOF-H1",
+    name: "Hub 10 — Lofa Hub 1",
+    county: "Lofa",
+    location: "Voinjama / Lofa Hub 1",
+    initialStockL: 219,
+    fuelUsedToDateL: 2781,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 330,
+    avgDailyBurnL: 165,
+    hasDailyBurn: false,
+    reportStatus: "SUBMITTED",
+    remarks: "Daily reports 16 Nov–8 Dec; platform shows ~806 gal drawn (conflict unresolved); stopped after 2 Dec.",
+  },
+  {
+    accountUsername: "hub11",
+    code: "HUB-11",
+    hubCode: "LOF-H2",
+    name: "Hub 11 — Lofa Hub 2",
+    county: "Lofa",
+    location: "Foya / Lofa Hub 2",
+    initialStockL: 1610,
+    fuelUsedToDateL: 1390,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 330,
+    avgDailyBurnL: 165,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Equipment logs to 11 Dec on paper; 1,610 gal left is upper limit; 11.6 km logged.",
+  },
+  {
+    accountUsername: "hub12",
+    code: "HUB-12",
+    hubCode: "MRG-H1",
+    name: "Hub 12 — Margibi Hub 1",
+    county: "Margibi",
+    location: "Kakata / Margibi",
+    initialStockL: 0,
+    fuelUsedToDateL: 3000,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 260,
+    avgDailyBurnL: 130,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Platform dipstick 10 Dec: tank empty (0 gal); pump meter spoilt; work stopped except finishing.",
+  },
+  {
+    accountUsername: "hub13",
+    code: "HUB-13",
+    hubCode: "MRY-H1",
+    name: "Hub 13 — Maryland Hub 1",
+    county: "Maryland",
+    location: "Harper / Maryland",
+    initialStockL: 0,
+    fuelUsedToDateL: 3000,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 220,
+    avgDailyBurnL: 110,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "County reports out of fuel 11 Dec; tank leak and ground loss flagged; machines waiting for fuel/next road.",
+  },
+  {
+    accountUsername: "hub14",
+    code: "HUB-14",
+    hubCode: "MON-H1",
+    name: "Hub 14 — Montserrado Hub 1",
+    county: "Montserrado",
+    location: "Monrovia / Montserrado",
+    initialStockL: 1067,
+    fuelUsedToDateL: 2168,
+    tankerCapacityL: 3235,
+    lowStockThresholdL: 120,
+    avgDailyBurnL: 60,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "3,235 gal received; no dipstick; machines idle since 9 Dec (no resident engineer or grader operator).",
+  },
+  {
+    accountUsername: "hub15",
+    code: "HUB-15",
+    hubCode: "NIM-H1",
+    name: "Hub 15 — Nimba Hub 1",
+    county: "Nimba",
+    location: "Sanniquellie & Ganta / Nimba Hub 1",
+    initialStockL: 931,
+    fuelUsedToDateL: 2069,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 440,
+    avgDailyBurnL: 220,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Platform dipstick 10 Dec; active to 14 Dec; 19.0 km logged; <1 day fuel left.",
+  },
+  {
+    accountUsername: "hub16",
+    code: "HUB-16",
+    hubCode: "NIM-H2",
+    name: "Hub 16 — Nimba Hub 2",
+    county: "Nimba",
+    location: "Tappita / Nimba Hub 2",
+    initialStockL: 3000,
+    fuelUsedToDateL: 0,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 440,
+    avgDailyBurnL: 220,
+    hasDailyBurn: false,
+    reportStatus: "NO_REPORT",
+    remarks: "No report sent as of 14 Dec; 3,000 gal received is assumed.",
+  },
+  {
+    accountUsername: "hub17",
+    code: "HUB-17",
+    hubCode: "RGE-H1",
+    name: "Hub 17 — River Gee Hub 1",
+    county: "River Gee",
+    location: "Fish Town / River Gee",
+    initialStockL: 84,
+    fuelUsedToDateL: 2916,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 268,
+    avgDailyBurnL: 134,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Platform 10 Dec; dipstick pending; 84 gal left (<1 day); mirror, tail light & mud guard repair needed.",
+  },
+  {
+    accountUsername: "hub18",
+    code: "HUB-18",
+    hubCode: "RVC-H1",
+    name: "Hub 18 — Rivercess Hub 1",
+    county: "Rivercess",
+    location: "Cestos City / Rivercess",
+    initialStockL: 33,
+    fuelUsedToDateL: 2967,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 400,
+    avgDailyBurnL: 200,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "Platform 12 Dec opening corrected from 731 to 176 gal (~33 gal left); no dipstick; 5.14 km counted.",
+  },
+  {
+    accountUsername: "hub19",
+    code: "HUB-19",
+    hubCode: "SIN-H1",
+    name: "Hub 19 — Sinoe Hub 1",
+    county: "Sinoe",
+    location: "Greenville / Sinoe",
+    initialStockL: 1352,
+    fuelUsedToDateL: 1648,
+    tankerCapacityL: 3000,
+    lowStockThresholdL: 260,
+    avgDailyBurnL: 130,
+    hasDailyBurn: true,
+    reportStatus: "SUBMITTED",
+    remarks: "County sum to 9 Dec; 150 gal provided to Coastal Defense excavator during rescue work.",
+  },
+];
+
+const ROAD_WORK_LOGS: RoadWorkSeedRow[] = [
+  // Margibi (14.4 km)
+  { hubCode: "MRG-H1", corridorName: "EJ Yancy School / Old Cassava Market Rd to CH Rennie Hospital (via New 14th Rd to Kakata Police Station)", activityType: "Road Work", kmCompleted: 2.9, notes: "Field report 16 Nov to 9 Dec (part of 13 km itemized road list)" },
+  { hubCode: "MRG-H1", corridorName: "Bong Mines Rd, Kpata Town, Bassa Community Hill (via Kakata General Market & YMCA to BWI Back Gate)", activityType: "Road Work", kmCompleted: 1.3, notes: "Field report 16 Nov to 9 Dec" },
+  { hubCode: "MRG-H1", corridorName: "Barkolleh Hospital Junction to KRTTI Camp & Adjacent Roads (to swamp linking AFL Camp & Kakata Central Prison)", activityType: "Road Work", kmCompleted: 2.3, notes: "Field report 16 Nov to 9 Dec" },
+  { hubCode: "MRG-H1", corridorName: "World Bank First Junction via Benville to Kakata Central Prison", activityType: "Road Work", kmCompleted: 2.2, notes: "Field report 16 Nov to 9 Dec" },
+  { hubCode: "MRG-H1", corridorName: "Benville Community Junction via Adjacent Roads to Mandina Road Junction", activityType: "Road Work", kmCompleted: 1.7, notes: "Field report 16 Nov to 9 Dec" },
+  { hubCode: "MRG-H1", corridorName: "Mandina Junction via Francis Loiwes Farm to Borlorla Road", activityType: "Road Work", kmCompleted: 2.6, notes: "Field report 16 Nov to 9 Dec" },
+  { hubCode: "MRG-H1", corridorName: "Gotumoe Town Road", activityType: "Road Work (Light Work)", kmCompleted: 1.4, notes: "Accepted after hold; light work still being finished" },
+
+  // River Gee (11.3 km)
+  { hubCode: "RGE-H1", corridorName: "Kanweaken to Fish Town Summary (8 Roads, 16 Nov to 7 Dec)", activityType: "Road Work", kmCompleted: 10.4, notes: "Platform summary 10.4 km (8 roads listed as 10.0 km; counted as written)" },
+  { hubCode: "RGE-H1", corridorName: "Former Sen. Wesseh Junction (9 Dec)", activityType: "Road Work", kmCompleted: 0.3, notes: "Reported after summary" },
+  { hubCode: "RGE-H1", corridorName: "Kanweaken (11 Dec)", activityType: "Road Work", kmCompleted: 0.6, notes: "Reported after summary (29 km mobilization excluded)" },
+
+  // Grand Cape Mount (28.1 km)
+  { hubCode: "GCM-H1", corridorName: "Tienii-Sawelor Road", activityType: "Road Work", kmCompleted: 2.5, notes: "Deduplicated (entered 5 times, counted once)" },
+  { hubCode: "GCM-H1", corridorName: "Robertsport City Roads (to 27 Nov)", activityType: "Road Work", kmCompleted: 7.6, notes: "Fuel usage aligns with distance" },
+  { hubCode: "GCM-H1", corridorName: "Robertsport City Roads (1 to 5 Dec: 2+8+2+2+4)", activityType: "Road Work", kmCompleted: 18.0, notes: "Accepted after hold; ~33 gal/km fuel ratio flagged for review" },
+
+  // Lofa Hub 2 (11.6 km)
+  { hubCode: "LOF-H2", corridorName: "Foya, Kpeloe, Fornin, Bardainee, Essakongee to Kponordu", activityType: "Road Work", kmCompleted: 9.0, notes: "Hub 2 list replacing old 2 km from 17 Nov" },
+  { hubCode: "LOF-H2", corridorName: "AG Power Quarter Road", activityType: "Road Work", kmCompleted: 1.0, notes: "Hub 2 list" },
+  { hubCode: "LOF-H2", corridorName: "Kponbu Road to Kolahun Road (Lessasa, 600 m)", activityType: "Road Work", kmCompleted: 0.6, notes: "Hub 2 list (0.6 km)" },
+  { hubCode: "LOF-H2", corridorName: "Shonbulinee to Gorkuma (Near Airfield)", activityType: "Road Work", kmCompleted: 1.0, notes: "Accepted after hold; marked '(yet)' in report" },
+
+  // Maryland (6.352 km)
+  { hubCode: "MRY-H1", corridorName: "Tubman University to Waa Hodo Town (Finished 8 Dec)", activityType: "Road Work", kmCompleted: 5.38, notes: "Finished 8 Dec; deduplicated across repeated reports" },
+  { hubCode: "MRY-H1", corridorName: "Davenport Street, Harper City (11 Dec)", activityType: "Road Work", kmCompleted: 0.372, notes: "Platform 11 Dec" },
+  { hubCode: "MRY-H1", corridorName: "White Street, Harper City (11 Dec)", activityType: "Road Work", kmCompleted: 0.6, notes: "Platform 11 Dec" },
+
+  // Grand Bassa Hub 1 (6.0 km)
+  { hubCode: "GBA-H1", corridorName: "Buchanan", activityType: "Road Work", kmCompleted: 6.0, notes: "Single report; not yet independently verified" },
+
+  // Rivercess (5.14 km)
+  { hubCode: "RVC-H1", corridorName: "Down Town Community, Cestos City", activityType: "Community / Road Work", kmCompleted: 5.14, notes: "Replaces earlier 3.7 km figure" },
+
+  // Grand Kru (29.53 km)
+  { hubCode: "GKR-H1", corridorName: "Barclayville City Roads (15 Nov to 11 Dec)", activityType: "Road Work", kmCompleted: 19.53, notes: "Coordinator report 13 Dec (replaces 12.591 km); 1,277 gal used (~65 gal/km)" },
+  { hubCode: "GKR-H1", corridorName: "Picniccess Emergency Road (28 Nov to 7 Dec)", activityType: "Emergency Road Work", kmCompleted: 10.0, notes: "688 gal for 10 km (~69 gal/km)" },
+
+  // Montserrado (9.7 km)
+  { hubCode: "MON-H1", corridorName: "Fendell to Bentol", activityType: "Road Work", kmCompleted: 9.7, notes: "Reported since 16 Nov; machines idle since 9 Dec" },
+
+  // Bong Hub 2 (16.4 km)
+  { hubCode: "BON-H2", corridorName: "Rubber Factory: Old Iron Gate to LPMC (12 Dec)", activityType: "Road Work", kmCompleted: 1.1, notes: "Hub 2 Gbarnga report 12 Dec (replaces 7.06 km)" },
+  { hubCode: "BON-H2", corridorName: "Rubber Factory: Police Station to LPMC Junction", activityType: "Road Work", kmCompleted: 1.8, notes: "Hub 2 re-measured" },
+  { hubCode: "BON-H2", corridorName: "Rubber Factory: Crystal Palace to Gbansu", activityType: "Road Work", kmCompleted: 1.2, notes: "Hub 2 re-measured" },
+  { hubCode: "BON-H2", corridorName: "Kokoyah Road to Leileikpalayea", activityType: "Road Work", kmCompleted: 2.2, notes: "Hub 2 re-measured" },
+  { hubCode: "BON-H2", corridorName: "Kokoyah Road: Baptist Junction to Kokoyah Rd", activityType: "Road Work", kmCompleted: 2.5, notes: "Hub 2 re-measured" },
+  { hubCode: "BON-H2", corridorName: "Kokoyah Road to Alice Store", activityType: "Road Work", kmCompleted: 2.1, notes: "Hub 2 re-measured (reported as '2.1-')" },
+  { hubCode: "BON-H2", corridorName: "Progressive Street: Old Ganta Parking Station to Wolo Farm", activityType: "Road Work", kmCompleted: 3.0, notes: "Hub 2 re-measured" },
+  { hubCode: "BON-H2", corridorName: "Dementa Road: Kokoyah Road to Dementa Town (3.5 km Road)", activityType: "Road Work", kmCompleted: 2.5, notes: "2.5 km completed; 1 km remaining (17.4 km report had counted 3.5 km)" },
+
+  // Nimba Hub 1 (19.0 km)
+  { hubCode: "NIM-H1", corridorName: "Sanniquellie: College View, Underground to Admin Building, Airfield (17 Nov–1 Dec)", activityType: "Road Work", kmCompleted: 7.8, notes: "Platform 2.6+0.7+0.8+0.5+1.9+1.3 (possible 7-day overlap noted)" },
+  { hubCode: "NIM-H1", corridorName: "Ganta: Gbloryee to Gbuuyee (3 to 14 Dec)", activityType: "Road Work", kmCompleted: 4.3, notes: "Platform 0.8+1.3+0.9+1.3 (14 Dec)" },
+  { hubCode: "NIM-H1", corridorName: "Ganta: Dorr Avenue and Hope Village (5 to 8 Dec)", activityType: "Community / Road Work", kmCompleted: 4.5, notes: "Platform 1.6+1.4+1.5" },
+  { hubCode: "NIM-H1", corridorName: "Ganta: Bo to Saye Town (9 to 10 Dec)", activityType: "Road Work", kmCompleted: 2.4, notes: "Platform 0.8+1.6" },
+
+  // Bomi (1.5 km)
+  { hubCode: "BOM-H1", corridorName: "Ellen Avenue, Tubmanburg", activityType: "Road Work", kmCompleted: 1.5, notes: "17 Nov report; works daily with no additional km sent" },
+
+  // Sinoe (0.15 km)
+  { hubCode: "SIN-H1", corridorName: "Greenville to Farmerville Road (2.88 km Corridor)", activityType: "Road Work", kmCompleted: 0.15, notes: "Working on 2.88 km road since 7 Dec; 0.15 km counted to date" },
 ];
 
 const FLEET_ROSTER: FleetSeedRow[] = [
@@ -396,7 +762,7 @@ async function main() {
 
   const defaultHash = await bcrypt.hash("SPPCC@2026", 10);
 
-  await prisma.user.upsert({
+  const adminUser = await prisma.user.upsert({
     where: { username: "admin" },
     update: { fullName: "SPPCC Central Command Admin", role: "ADMIN" },
     create: {
@@ -409,6 +775,13 @@ async function main() {
   });
 
   const hubCodeToId = new Map<string, string>();
+  const roadLogsByHubCode = new Map<string, RoadWorkSeedRow[]>();
+
+  for (const r of ROAD_WORK_LOGS) {
+    const existingList = roadLogsByHubCode.get(r.hubCode) || [];
+    existingList.push(r);
+    roadLogsByHubCode.set(r.hubCode, existingList);
+  }
 
   for (const h of HUBS) {
     const existing = await prisma.hub.findUnique({ where: { code: h.code } });
@@ -418,6 +791,7 @@ async function main() {
         name: h.name,
         county: h.county,
         location: h.location,
+        fuelStockLiters: h.initialStockL,
         fuelTankerCapacityL: h.tankerCapacityL,
         lowStockThresholdL: h.lowStockThresholdL,
         avgDailyFuelBurnL: h.avgDailyBurnL,
@@ -441,15 +815,15 @@ async function main() {
         data: {
           hubId: hub.id,
           entryType: "TANKER_TOPUP",
-          deltaLiters: h.initialStockL,
-          balanceAfterLiters: h.initialStockL,
+          deltaLiters: h.tankerCapacityL,
+          balanceAfterLiters: h.tankerCapacityL,
           tankerRef: `INIT-${h.hubCode}`,
-          notes: `Initial opening fuel stock for ${h.name} (${h.county})`,
+          notes: `Initial fuel allocation as of ${REPORT_DATE} for ${h.name} (${h.county})`,
         },
       });
     }
 
-    await prisma.user.upsert({
+    const hubUser = await prisma.user.upsert({
       where: { username: h.accountUsername },
       update: {
         fullName: `${h.name} Coordinator`,
@@ -464,6 +838,60 @@ async function main() {
         hubId: hub.id,
       },
     });
+
+    const hubRoadLogs = roadLogsByHubCode.get(h.hubCode) || [];
+    const existingReport = await prisma.dailyReport.findUnique({
+      where: {
+        hubId_reportDate: {
+          hubId: hub.id,
+          reportDate: REPORT_DATE,
+        },
+      },
+    });
+
+    if (existingReport) {
+      await prisma.roadWorkLog.deleteMany({ where: { dailyReportId: existingReport.id } });
+      await prisma.dailyReport.update({
+        where: { id: existingReport.id },
+        data: {
+          submittedById: hubUser.id || adminUser.id,
+          status: h.reportStatus,
+          hubDepotDieselOpeningL: h.tankerCapacityL,
+          hubDepotDieselReceivedL: 0,
+          hubDepotDieselClosingL: h.initialStockL,
+          remarks: h.remarks,
+          roadWorkLogs: {
+            create: hubRoadLogs.map((rl) => ({
+              corridorName: rl.corridorName,
+              activityType: rl.activityType,
+              kmCompleted: rl.kmCompleted,
+              notes: rl.notes,
+            })),
+          },
+        },
+      });
+    } else {
+      await prisma.dailyReport.create({
+        data: {
+          hubId: hub.id,
+          reportDate: REPORT_DATE,
+          submittedById: hubUser.id || adminUser.id,
+          status: h.reportStatus,
+          hubDepotDieselOpeningL: h.tankerCapacityL,
+          hubDepotDieselReceivedL: 0,
+          hubDepotDieselClosingL: h.initialStockL,
+          remarks: h.remarks,
+          roadWorkLogs: {
+            create: hubRoadLogs.map((rl) => ({
+              corridorName: rl.corridorName,
+              activityType: rl.activityType,
+              kmCompleted: rl.kmCompleted,
+              notes: rl.notes,
+            })),
+          },
+        },
+      });
+    }
   }
 
   for (const item of FLEET_ROSTER) {
@@ -495,8 +923,9 @@ async function main() {
     });
   }
 
+  const totalKmSeeded = ROAD_WORK_LOGS.reduce((sum, r) => sum + r.kmCompleted, 0);
   console.log(
-    `Seed completed: 1 System Admin + ${HUBS.length} Hubs + ${FLEET_ROSTER.length} Fleet Assets seeded.`
+    `Seed completed (${REPORT_DATE}): 1 System Admin + ${HUBS.length} Hubs (22,042 gal remaining) + ${FLEET_ROSTER.length} Fleet Assets + ${ROAD_WORK_LOGS.length} Road/Work Logs (${totalKmSeeded.toFixed(3)} km).`
   );
 }
 
