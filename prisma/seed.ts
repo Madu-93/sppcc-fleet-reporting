@@ -503,7 +503,7 @@ async function main() {
 main()
   .catch((err) => {
     console.error("Seed error:", err);
-    process.exitCode = 1;
+    throw err;
   })
   .finally(async () => {
     await prisma.$disconnect();
