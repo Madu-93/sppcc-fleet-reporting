@@ -781,6 +781,12 @@
       fuelLogs: [],
     };
 
+    function extractRemarkKm(remarksText) {
+      if (!remarksText) return 0;
+      const matches = [...String(remarksText).matchAll(/(\d+(?:\.\d+)?)\s*km\b/gi)];
+      return matches.reduce((sum, m) => sum + toNonNegativeNum(m[1]), 0);
+    }
+
     function setPortalData({ hubs = [], reports = [], fuelLogs = [] } = {}) {
       portalState = {
         hubs: Array.isArray(hubs) ? hubs : [],
@@ -829,15 +835,42 @@
         (sum, f) => sum + toNonNegativeNum(f.fuelConsumedL ?? f.fuelIssuedL),
         0
       );
-      const baseConsumed = hubUsedToDate > 0 ? hubUsedToDate : logConsumed;
 
-      const baseWorkKm = reports.reduce((sum, r) => {
+      const stockSource =
+        typeof fuelStockData !== "undefined" && Array.isArray(fuelStockData?.hubBalances)
+          ? fuelStockData.hubBalances
+          : [];
+      const derivedRemainingStock =
+        stockSource.length > 0
+          ? stockSource.reduce((sum, h) => sum + toNonNegativeNum(h.fuelStockLiters), 0)
+          : hubs.reduce((sum, h) => sum + toNonNegativeNum(h.fuelStockLiters ?? h.initialStockL), 0);
+
+      const fallbackConsumedFromStock =
+        baseIssued > 0 && derivedRemainingStock >= 0 && derivedRemainingStock <= baseIssued
+          ? Math.max(0, baseIssued - derivedRemainingStock)
+          : 0;
+
+      const baseConsumed =
+        hubUsedToDate > 0
+          ? hubUsedToDate
+          : logConsumed > 0
+            ? logConsumed
+            : fallbackConsumedFromStock;
+
+      const reportWorkKm = reports.reduce((sum, r) => {
         const logs = Array.isArray(r.roadWorkLogs) ? r.roadWorkLogs : [];
         return (
           sum +
           logs.reduce((rSum, w) => rSum + toNonNegativeNum(w.kmCompleted), 0)
         );
       }, 0);
+
+      const remarkWorkKm =
+        reportWorkKm > 0
+          ? 0
+          : hubs.reduce((sum, h) => sum + extractRemarkKm(h.remarks), 0);
+
+      const baseWorkKm = reportWorkKm > 0 ? reportWorkKm : remarkWorkKm;
 
       const totalIssued = baseIssued + formIssued;
       const totalConsumed = baseConsumed + formConsumed;
@@ -850,10 +883,19 @@
 
     document.getElementById("topupForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const hubId = topupHubSelect.value;
-      const litersAdded = toNonNegativeNum(document.getElementById("topupLitersInput")?.value);
-      const tankerRef = document.getElementById("topupRefInput")?.value.trim() || "";
-      const notes = document.getElementById("topupNotesInput")?.value.trim() || "";
+      const hubId = document.getElementById("topupHubSelect")?.value || topupHubSelect?.value;
+      const litersInput = document.getElementById("topupLitersInput");
+      const refInput = document.getElementById("topupRefInput");
+      const notesInput = document.getElementById("topupNotesInput");
+
+      const litersAdded = toNonNegativeNum(litersInput?.value);
+      const tankerRef = refInput?.value.trim() || "";
+      const notes = notesInput?.value.trim() || "";
+
+      if (!hubId) {
+        alert("Please select a target hub.");
+        return;
+      }
 
       if (litersAdded <= 0) {
         alert("Please enter a tanker fuel amount greater than 0.");
@@ -865,12 +907,12 @@
           method: "POST",
           body: JSON.stringify({ hubId, litersAdded, tankerRef, notes }),
         });
-        document.getElementById("topupLitersInput").value = "";
-        document.getElementById("topupRefInput").value = "";
-        document.getElementById("topupNotesInput").value = "";
+        if (litersInput) litersInput.value = "";
+        if (refInput) refInput.value = "";
+        if (notesInput) notesInput.value = "";
         await loadAllPortalData();
       } catch (err) {
-        alert(err.message);
+        alert(err?.message || "Failed to record tanker top-up.");
       }
     });
 
@@ -878,15 +920,17 @@
       const feedback = document.getElementById("reportFeedback");
       if (feedback) feedback.classList.add("hidden");
 
-      const fuelLogs = Array.from(document.querySelectorAll(".fuel-row")).map((row) => ({
-        equipmentId: row.getAttribute("data-equipment-id"),
-        fuelIssuedL: toNonNegativeNum(row.querySelector(".issued-input")?.value),
-        fuelConsumedL: toNonNegativeNum(row.querySelector(".consumed-input")?.value),
-        hoursWorked: toNonNegativeNum(row.querySelector(".hours-input")?.value),
-        physicalStatus: row.querySelector(".status-input")?.value || "Operational",
-        operatorName: row.querySelector(".operator-input")?.value.trim() || "Unassigned",
-        inspectionNotes: row.querySelector(".notes-input")?.value.trim() || "",
-      }));
+      const fuelLogs = Array.from(document.querySelectorAll(".fuel-row"))
+        .map((row) => ({
+          equipmentId: row.getAttribute("data-equipment-id") || "",
+          fuelIssuedL: toNonNegativeNum(row.querySelector(".issued-input")?.value),
+          fuelConsumedL: toNonNegativeNum(row.querySelector(".consumed-input")?.value),
+          hoursWorked: toNonNegativeNum(row.querySelector(".hours-input")?.value),
+          physicalStatus: row.querySelector(".status-input")?.value || "Operational",
+          operatorName: row.querySelector(".operator-input")?.value.trim() || "Unassigned",
+          inspectionNotes: row.querySelector(".notes-input")?.value.trim() || "",
+        }))
+        .filter((item) => Boolean(item.equipmentId));
 
       const roadWorkLogs = Array.from(document.querySelectorAll(".work-row"))
         .map((row) => {
@@ -910,9 +954,15 @@
         })
         .filter((item) => item.corridorName.length > 0 || item.kmCompleted > 0 || Boolean(item.notes));
 
+      const hubId = document.getElementById("activeHubSelect")?.value || activeHubSelect?.value;
+      const reportDate =
+        document.getElementById("reportDateInput")?.value ||
+        reportDateInput?.value ||
+        new Date().toISOString().slice(0, 10);
+
       const payload = {
-        hubId: activeHubSelect.value,
-        reportDate: reportDateInput.value,
+        hubId,
+        reportDate,
         tankerReceivedL: toNonNegativeNum(document.getElementById("tankerReceivedInput")?.value),
         remarks: document.getElementById("reportRemarksInput")?.value.trim() || "",
         fuelLogs,
@@ -925,7 +975,11 @@
           body: JSON.stringify(payload),
         });
         if (feedback) {
-          feedback.textContent = `Report saved (${roadWorkLogs.length} work log(s)). Updated Hub Stock: ${fmtNum(res.fuelStockSummary?.fuelStockLiters ?? 0)} ${UNIT} (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
+          const stockVal =
+            typeof fmtNum === "function"
+              ? fmtNum(res.fuelStockSummary?.fuelStockLiters ?? 0)
+              : Number(res.fuelStockSummary?.fuelStockLiters ?? 0).toFixed(1);
+          feedback.textContent = `Report saved (${roadWorkLogs.length} work log(s)). Updated Hub Stock: ${stockVal} ${UNIT} (~${res.fuelStockSummary?.estimatedDaysRemaining ?? 0} days left).`;
           feedback.className = "px-4 pb-3 text-sm font-semibold text-emerald-700";
           feedback.classList.remove("hidden");
         }
@@ -934,7 +988,7 @@
         await loadAllPortalData();
       } catch (err) {
         if (feedback) {
-          feedback.textContent = err.message;
+          feedback.textContent = err?.message || "Failed to submit daily report.";
           feedback.className = "px-4 pb-3 text-sm font-semibold text-red-600";
           feedback.classList.remove("hidden");
         }
