@@ -309,6 +309,60 @@
         </div>
         <div id="reportFeedback" class="px-4 pb-3 text-sm font-medium hidden"></div>
       </section>
+        <section id="recentAndSummarySection" class="mt-6 rounded-xl bg-white shadow border border-slate-200 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 px-4 py-3 text-white">
+            <div>
+              <h2 class="text-base font-bold tracking-wide">RECENT SUBMISSIONS, TOP-UPS &amp; EXECUTIVE SUMMARY</h2>
+              <p class="text-xs text-slate-300">Inspect latest entries, load a report to edit, delete a record, or export an executive report.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="exportExecutiveCsvBtn" type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">
+                Export Executive CSV
+              </button>
+              <button id="printExecutiveReportBtn" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400">
+                Print / Save PDF Summary
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 mb-2">Most Recent Daily Reports</h3>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="min-w-full text-left text-xs">
+                  <thead class="bg-slate-100 text-slate-700 uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Date</th>
+                      <th class="px-3 py-2">Hub</th>
+                      <th class="px-3 py-2">Work (km)</th>
+                      <th class="px-3 py-2">Remarks</th>
+                      <th class="px-3 py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentReportsBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 mb-2">Most Recent Fuel Stock Top-Ups &amp; Movements</h3>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="min-w-full text-left text-xs">
+                  <thead class="bg-slate-100 text-slate-700 uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Hub</th>
+                      <th class="px-3 py-2">Type</th>
+                      <th class="px-3 py-2">Delta (gal)</th>
+                      <th class="px-3 py-2">Ref / Notes</th>
+                      <th class="px-3 py-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentFuelTxBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
     </main>
   </div>
 
@@ -1010,6 +1064,204 @@
       }
       showLogin();
     })();
+    function loadReportIntoForm(report) {
+      if (!report) return;
+      const hubSelect = document.getElementById("activeHubSelect");
+      const dateInput = document.getElementById("reportDateInput");
+      const tankerInput = document.getElementById("tankerReceivedInput");
+      const remarksInput = document.getElementById("reportRemarksInput");
+
+      if (hubSelect && report.hubId) {
+        hubSelect.value = report.hubId;
+        hubSelect.dispatchEvent(new Event("change"));
+      }
+      if (dateInput && report.reportDate) {
+        dateInput.value = String(report.reportDate).slice(0, 10);
+      }
+      if (tankerInput) {
+        tankerInput.value = Number(report.hubDepotDieselReceivedL || 0) || "";
+      }
+      if (remarksInput) {
+        remarksInput.value = report.remarks || "";
+      }
+
+      const fuelByEq = new Map(
+        (Array.isArray(report.fuelLogs) ? report.fuelLogs : []).map((f) => [f.equipmentId, f])
+      );
+      document.querySelectorAll(".fuel-row").forEach((row) => {
+        const eqId = row.getAttribute("data-equipment-id");
+        const match = eqId ? fuelByEq.get(eqId) : null;
+        const issuedEl = row.querySelector(".issued-input");
+        const consumedEl = row.querySelector(".consumed-input");
+        const hoursEl = row.querySelector(".hours-input");
+        const statusEl = row.querySelector(".status-input");
+        const operatorEl = row.querySelector(".operator-input");
+        const notesEl = row.querySelector(".notes-input");
+
+        if (issuedEl) issuedEl.value = match ? Number(match.fuelIssuedL || 0) : 0;
+        if (consumedEl) consumedEl.value = match ? Number(match.fuelConsumedL || 0) : 0;
+        if (hoursEl) hoursEl.value = match ? Number(match.hoursWorked || 0) : 0;
+        if (statusEl && match?.physicalStatus) statusEl.value = match.physicalStatus;
+        if (operatorEl && match?.operatorName) operatorEl.value = match.operatorName;
+        if (notesEl) notesEl.value = match?.inspectionNotes || "";
+      });
+
+      recalculateKpis();
+      document.getElementById("submitReportBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function deleteReportRecord(reportId) {
+      if (!reportId) return;
+      if (!confirm("Delete this daily report and reverse its fuel stock adjustment?")) return;
+      try {
+        await apiFetch(`/api/reports/${encodeURIComponent(reportId)}`, { method: "DELETE" });
+        await loadAllPortalData();
+      } catch (err) {
+        alert(err?.message || "Failed to delete report.");
+      }
+    }
+
+    async function deleteFuelTransactionRecord(txId) {
+      if (!txId) return;
+      if (!confirm("Delete this fuel stock transaction and adjust hub stock back?")) return;
+      try {
+        await apiFetch(`/api/fuel-stock/transactions/${encodeURIComponent(txId)}`, { method: "DELETE" });
+        await loadAllPortalData();
+      } catch (err) {
+        alert(err?.message || "Failed to delete fuel transaction.");
+      }
+    }
+
+    function renderRecentAndSummaryPanels() {
+      const reportsBody = document.getElementById("recentReportsBody");
+      const txBody = document.getElementById("recentFuelTxBody");
+
+      if (reportsBody) {
+        const recentReports = [...(portalState.reports || [])]
+          .sort((a, b) => String(b.reportDate || "").localeCompare(String(a.reportDate || "")))
+          .slice(0, 8);
+
+        if (recentReports.length === 0) {
+          reportsBody.innerHTML = `<tr><td colspan="5" class="px-3 py-3 text-slate-500">No daily reports recorded yet.</td></tr>`;
+        } else {
+          reportsBody.innerHTML = recentReports
+            .map((r) => {
+              const workKm = (Array.isArray(r.roadWorkLogs) ? r.roadWorkLogs : []).reduce(
+                (s, w) => s + toNonNegativeNum(w.kmCompleted),
+                0
+              );
+              const hubLabel = r.hub?.code ? `${r.hub.code} (${r.hub.county})` : r.hubId;
+              return `
+                <tr>
+                  <td class="px-3 py-2 font-medium whitespace-nowrap">${String(r.reportDate || "").slice(0, 10)}</td>
+                  <td class="px-3 py-2 whitespace-nowrap">${hubLabel}</td>
+                  <td class="px-3 py-2 font-semibold text-purple-700 whitespace-nowrap">${workKm.toFixed(2)} km</td>
+                  <td class="px-3 py-2 text-slate-600 max-w-[180px] truncate" title="${(r.remarks || "").replace(/"/g, "&quot;")}">${r.remarks || "—"}</td>
+                  <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+                    <button type="button" data-edit-report-id="${r.id}" class="edit-report-btn rounded bg-amber-100 px-2 py-1 font-semibold text-amber-900 hover:bg-amber-200">Edit</button>
+                    <button type="button" data-del-report-id="${r.id}" class="del-report-btn rounded bg-rose-100 px-2 py-1 font-semibold text-rose-800 hover:bg-rose-200">Delete</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      if (txBody) {
+        const balances = Array.isArray(fuelStockData?.hubBalances) ? fuelStockData.hubBalances : [];
+        const allTx = [];
+        for (const hb of balances) {
+          for (const t of hb.recentTransactions || []) {
+            allTx.push({
+              ...t,
+              hubLabel: hb.hubCode ? `${hb.hubCode} (${hb.county})` : hb.hubId,
+            });
+          }
+        }
+        allTx.sort((a, b) => new Date(b.recordedAt || 0) - new Date(a.recordedAt || 0));
+        const topTx = allTx.slice(0, 8);
+
+        if (topTx.length === 0) {
+          txBody.innerHTML = `<tr><td colspan="5" class="px-3 py-3 text-slate-500">No recent fuel movements.</td></tr>`;
+        } else {
+          txBody.innerHTML = topTx
+            .map((t) => {
+              const delta = Number(t.deltaLiters || 0);
+              const sign = delta > 0 ? "+" : "";
+              const colorClass = delta >= 0 ? "text-emerald-700" : "text-rose-700";
+              return `
+                <tr>
+                  <td class="px-3 py-2 whitespace-nowrap">${t.hubLabel}</td>
+                  <td class="px-3 py-2 whitespace-nowrap">${t.entryType || "LOG"}</td>
+                  <td class="px-3 py-2 font-semibold ${colorClass} whitespace-nowrap">${sign}${delta.toFixed(1)} ${UNIT}</td>
+                  <td class="px-3 py-2 text-slate-600 max-w-[180px] truncate" title="${(t.tankerRef || t.notes || "").replace(/"/g, "&quot;")}">${t.tankerRef || t.notes || "—"}</td>
+                  <td class="px-3 py-2 text-right whitespace-nowrap">
+                    <button type="button" data-del-tx-id="${t.id}" class="del-tx-btn rounded bg-rose-100 px-2 py-1 font-semibold text-rose-800 hover:bg-rose-200">Delete</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+
+      const editId = target.getAttribute("data-edit-report-id");
+      if (editId) {
+        const rep = (portalState.reports || []).find((r) => String(r.id) === String(editId));
+        loadReportIntoForm(rep);
+        return;
+      }
+
+      const delRepId = target.getAttribute("data-del-report-id");
+      if (delRepId) {
+        deleteReportRecord(delRepId);
+        return;
+      }
+
+      const delTxId = target.getAttribute("data-del-tx-id");
+      if (delTxId) {
+        deleteFuelTransactionRecord(delTxId);
+      }
+    });
+
+    document.getElementById("exportExecutiveCsvBtn")?.addEventListener("click", () => {
+      const balances = Array.isArray(fuelStockData?.hubBalances) ? fuelStockData.hubBalances : [];
+      const rows = [
+        ["Hub Code", "Hub Name", "County", "Stock Remaining (gal)", "Tanker Capacity (gal)", "Avg Burn/Day (gal)", "Est. Days Left", "Low Stock"],
+      ];
+      for (const h of balances) {
+        rows.push([
+          h.hubCode || "",
+          h.hubName || "",
+          h.county || "",
+          Number(h.fuelStockLiters || 0).toFixed(1),
+          Number(h.fuelTankerCapacityL || 0).toFixed(1),
+          Number(h.avgDailyFuelBurnL || 0).toFixed(1),
+          Number(h.estimatedDaysRemaining || 0).toFixed(1),
+          h.isLowStock ? "YES" : "NO",
+        ]);
+      }
+      const csv = rows
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sppcc-yellow-machine-executive-summary-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("printExecutiveReportBtn")?.addEventListener("click", () => {
+      window.print();
+    });
   </script>
 </body>
 </html>

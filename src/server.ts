@@ -639,7 +639,115 @@ app.post("/api/reports", authenticateToken, async (req: Request, res: Response) 
     return res.status(500).json({ error: "Failed to save daily report" });
   }
 });
+app.delete("/api/reports/:id", authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const auth = req.auth!;
+    const reportId = req.params.id;
 
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.dailyReport.findUnique({
+        where: { id: reportId },
+        include: { fuelLogs: true, hub: true },
+      });
+
+      if (!existing) {
+        throw new Error("REPORT_NOT_FOUND");
+      }
+
+      if (auth.role !== "ADMIN" && existing.hubId !== auth.hubId) {
+        throw new Error("FORBIDDEN");
+      }
+
+      const issuedFromTanker = Number(
+        existing.fuelLogs
+          .reduce((sum, row) => sum + Math.max(0, Number(row.fuelIssuedL || 0)), 0)
+          .toFixed(2)
+      );
+      const receivedL = Number(existing.hubDepotDieselReceivedL || 0);
+      const netDeltaToReverse = Number((receivedL - issuedFromTanker).toFixed(2));
+
+      const restoredStock = Number(
+        Math.max(0, Number(existing.hub.fuelStockLiters || 0) - netDeltaToReverse).toFixed(2)
+      );
+
+      const updatedHub = await tx.hub.update({
+        where: { id: existing.hubId },
+        data: { fuelStockLiters: restoredStock },
+      });
+
+      await tx.dailyReport.delete({
+        where: { id: reportId },
+      });
+
+      return { updatedHub };
+    });
+
+    return res.json({
+      deletedId: reportId,
+      fuelStockSummary: buildFuelStockSummary(result.updatedHub),
+    });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "REPORT_NOT_FOUND") {
+      return res.status(404).json({ error: "Report not found" });
+    }
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return res.status(403).json({ error: "Not authorized to delete this report" });
+    }
+    console.error("DELETE /api/reports/:id error:", error);
+    return res.status(500).json({ error: "Failed to delete report" });
+  }
+});
+
+app.delete("/api/fuel-stock/transactions/:id", authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const auth = req.auth!;
+    const txId = req.params.id;
+
+    const result = await prisma.$transaction(async (tx) => {
+      const log = await tx.fuelStockLog.findUnique({
+        where: { id: txId },
+        include: { hub: true },
+      });
+
+      if (!log) {
+        throw new Error("TX_NOT_FOUND");
+      }
+
+      if (auth.role !== "ADMIN" && log.hubId !== auth.hubId) {
+        throw new Error("FORBIDDEN");
+      }
+
+      const restoredStock = Number(
+        Math.max(0, Number(log.hub.fuelStockLiters || 0) - Number(log.deltaLiters || 0)).toFixed(2)
+      );
+
+      const updatedHub = await tx.hub.update({
+        where: { id: log.hubId },
+        data: { fuelStockLiters: restoredStock },
+      });
+
+      await tx.fuelStockLog.delete({
+        where: { id: txId },
+      });
+
+      return { updatedHub };
+    });
+
+    return res.json({
+      deletedId: txId,
+      summary: buildFuelStockSummary(result.updatedHub),
+    });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "TX_NOT_FOUND") {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return res.status(403).json({ error: "Not authorized to delete this transaction" });
+    }
+    console.error("DELETE /api/fuel-stock/transactions/:id error:", error);
+    return res.status(500).json({ error: "Failed to delete fuel stock transaction" });
+  }
+});
 app.get("*", (_req: Request, res: Response) => {
   res.sendFile(path.join(__dirname, "../public/index.html"));
 });
